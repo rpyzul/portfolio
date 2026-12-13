@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { PRINCIPLES, PROFILE, PROJECTS } from '@/data/projects';
 
 describe('Portfolio content integrity', () => {
-  it('contains all 3 flagship projects with valid URLs and zero placeholders', () => {
+  it('places Pundia first as the flagship product followed by ReceiptLens and PageAudit AI', () => {
     expect(PROJECTS).toHaveLength(3);
+    expect(PROJECTS[0].slug).toBe('pundia');
+    expect(PROJECTS[0].index).toBe('01');
+    expect(PROJECTS[0].featured).toBe(true);
+    expect(PROJECTS[0].flagshipMetrics).toHaveLength(4);
+    expect(PROJECTS[1].slug).toBe('receiptlens');
+    expect(PROJECTS[1].index).toBe('02');
+    expect(PROJECTS[2].slug).toBe('pageaudit-ai');
+    expect(PROJECTS[2].index).toBe('03');
+  });
+
+  it('contains valid public URLs, verified Pundia engineering proof, and zero placeholders', () => {
     expect(PROFILE.name).toBe('Arif Izzul');
     expect(PROFILE.email).toContain('@');
     expect(PROFILE.githubUrl).toMatch(/^https:\/\/github\.com\//);
@@ -15,17 +26,15 @@ describe('Portfolio content integrity', () => {
       expect(project.stack.length).toBeGreaterThanOrEqual(4);
     }
 
+    const pundia = PROJECTS[0];
+    expect(pundia.caseStudyPath).toBe('/pundia');
+    expect(pundia.liveUrl).toBe('https://pundia.my.id');
+    expect(JSON.stringify(pundia)).toContain('PundiAssist');
+    expect(JSON.stringify(pundia)).toContain('143/143');
+
     const serialized = JSON.stringify({ PROFILE, PROJECTS, PRINCIPLES });
     expect(serialized).not.toContain('—');
     expect(serialized).not.toContain('TODO');
     expect(serialized).not.toContain('example.com');
-  });
-
-  it('includes Pundia internal case study route and real feature details', () => {
-    const pundia = PROJECTS.find((p) => p.slug === 'pundia');
-    expect(pundia).toBeDefined();
-    expect(pundia?.caseStudyPath).toBe('/pundia');
-    expect(pundia?.liveUrl).toBe('https://pundia.my.id');
-    expect(JSON.stringify(pundia)).toContain('PundiAssist');
   });
 });

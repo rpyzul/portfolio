@@ -1,6 +1,7 @@
 export interface PortfolioProject {
   index: string;
   slug: string;
+  featured?: boolean;
   name: string;
   tagline: string;
   summary: string;
@@ -10,6 +11,7 @@ export interface PortfolioProject {
   decisionNoteUrl?: string;
   caseStudyPath?: string;
   proofBadges: string[];
+  flagshipMetrics?: Array<{ value: string; label: string }>;
   highlights: string[];
   stack: string[];
 }
@@ -33,9 +35,50 @@ export const PROFILE = {
 export const PROJECTS: PortfolioProject[] = [
   {
     index: '01',
+    slug: 'pundia',
+    featured: true,
+    name: 'Pundia',
+    tagline:
+      'Flagship offline-first Android fintech & voice-assisted POS built for small shop owners (UMKM).',
+    summary:
+      'Full-featured React 19 + Capacitor 9 Android app with 4 custom Java plugins, WhatsApp-style PundiAssist voice capture, verified Google Drive OAuth backup, 143 automated tests across 20 suites, and an interactive 5-engine conversion website.',
+    liveUrl: 'https://pundia.my.id',
+    liveLabel: 'Visit pundia.my.id',
+    caseStudyPath: '/pundia',
+    proofBadges: [
+      '143/143 Tests (20 Suites)',
+      '4 Native Android Plugins',
+      'Voice PundiAssist',
+      'Google Drive OAuth',
+    ],
+    flagshipMetrics: [
+      { value: '143/143', label: 'Vitest Gates (20 Suites)' },
+      { value: '4 Java', label: 'Custom Android Plugins' },
+      { value: '4 Presets', label: '1-Min UMKM Onboarding' },
+      { value: '5 Engines', label: 'Interactive Web Sandbox' },
+    ],
+    highlights: [
+      'Built PundiAssist (custom VoiceInputPlugin.java + Android SpeechRecognizer) modeled on WhatsApp press-and-hold voice notes with slide-to-cancel, slide-to-lock, and 1-tap review for fast stock sales and expense capture.',
+      'Engineered offline-first multi-pocket cash, inventory cards, DP/Tempo installments, 6 Business Radars, and verified personal Google Drive OAuth backup (drive.appdata) with pre-restore safety archives.',
+      'Enforced production safety via 143/143 Vitest tests (AST Rules-of-Hooks check + automated jargon-free copywriting gates for 30-55+ users), GitHub Actions APK/AAB CI/CD, and WhatsApp APK testing with real UMKM owners.',
+    ],
+    stack: [
+      'React 19',
+      'TypeScript',
+      'Tailwind v4',
+      'Dexie / IndexedDB',
+      'Capacitor 9 (Java)',
+      'Framer Motion',
+      'Google Drive OAuth',
+      'Vitest',
+    ],
+  },
+  {
+    index: '02',
     slug: 'receiptlens',
     name: 'ReceiptLens',
-    tagline: 'Multimodal AI receipt scanner and authenticated cloud expense ledger.',
+    tagline:
+      'Multimodal AI receipt scanner and authenticated cloud expense ledger.',
     summary:
       'Turns receipt photos or pasted text into Zod-validated expense records in under 30 seconds, backed by per-user PostgreSQL Row Level Security and real-time AI cost observability.',
     liveUrl: 'https://receiptlens-seven.vercel.app',
@@ -59,10 +102,11 @@ export const PROJECTS: PortfolioProject[] = [
     ],
   },
   {
-    index: '02',
+    index: '03',
     slug: 'pageaudit-ai',
     name: 'PageAudit AI',
-    tagline: 'Two-step SaaS landing page conversion auditor with n8n JSON webhooks.',
+    tagline:
+      'Two-step SaaS landing page conversion auditor with n8n JSON webhooks.',
     summary:
       'Separates objective HTML extraction from conversion critique across four scoring pillars, then dispatches structured findings straight to n8n or any HTTPS webhook.',
     liveUrl: 'https://pageaudit-ai-five.vercel.app/',
@@ -83,31 +127,6 @@ export const PROJECTS: PortfolioProject[] = [
       'SSRF Guard',
       'n8n Webhooks',
       'Vitest',
-    ],
-  },
-  {
-    index: '03',
-    slug: 'pundia',
-    name: 'Pundia',
-    tagline: 'Offline-first Android bookkeeping and voice-assisted POS for small shops.',
-    summary:
-      'Built for Indonesian micro-merchants managing cash sales, inventory, and customer credit (tempo) on Android devices with zero dependency on stable shop internet.',
-    liveUrl: 'https://pundia.my.id',
-    liveLabel: 'Visit Product Site',
-    caseStudyPath: '/pundia',
-    proofBadges: ['Offline-First', 'Voice PundiAssist', 'UMKM Beta Tested'],
-    highlights: [
-      'PundiAssist press-and-hold mic shortcut mirrors WhatsApp voice notes so shop owners log stock sales and expenses quickly while serving customers.',
-      'Dexie (IndexedDB) + Capacitor persist daily records locally on Android, paired with personal Google Drive OAuth backup and restore.',
-      'Iteratively tested screen-by-screen and shared as WhatsApp APK beta builds with real UMKM shop owners ahead of Google Play Store publishing.',
-    ],
-    stack: [
-      'React',
-      'TypeScript',
-      'Tailwind CSS',
-      'Dexie / IndexedDB',
-      'Capacitor Android',
-      'Google Drive OAuth',
     ],
   },
 ];

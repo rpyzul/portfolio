@@ -23,10 +23,10 @@ export default function HomePage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-            Self-taught product builder shipping full-stack AI tools with real
-            guardrails: multi-step Gemini pipelines, PostgreSQL Row Level
-            Security, SSRF defense, golden eval suites, and an offline-first
-            Android bookkeeping app tested with real shop owners.
+            Self-taught product builder shipping flagship offline-first fintech
+            software on Android (Pundia) alongside production AI web apps with
+            multi-step Gemini pipelines, PostgreSQL Row Level Security, SSRF
+            defense, and golden eval suites.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -71,7 +71,11 @@ export default function HomePage() {
             {PROJECTS.map((project) => (
               <article
                 key={project.slug}
-                className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 space-y-5"
+                className={`rounded-[12px] bg-[var(--surface)] p-5 sm:p-7 space-y-5 ${
+                  project.featured
+                    ? 'border-2 border-[var(--accent)]'
+                    : 'border border-[var(--border)]'
+                }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1.5">
@@ -79,6 +83,11 @@ export default function HomePage() {
                       <span className="font-mono text-xs font-medium text-[var(--ink-muted)]">
                         {project.index}
                       </span>
+                      {project.featured && (
+                        <span className="rounded-[4px] bg-[var(--accent)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-ink)]">
+                          Flagship Product
+                        </span>
+                      )}
                       <h3 className="font-display text-2xl font-semibold text-[var(--ink)]">
                         {project.name}
                       </h3>
@@ -103,6 +112,24 @@ export default function HomePage() {
                 <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
                   {project.summary}
                 </p>
+
+                {project.flagshipMetrics && (
+                  <dl
+                    aria-label={`${project.name} verified engineering metrics`}
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5"
+                  >
+                    {project.flagshipMetrics.map((metric) => (
+                      <div key={metric.label} className="space-y-0.5">
+                        <dt className="font-mono text-base sm:text-lg font-bold text-[var(--accent)] num-tabular">
+                          {metric.value}
+                        </dt>
+                        <dd className="text-xs text-[var(--ink-muted)]">
+                          {metric.label}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
 
                 <ul className="space-y-2 text-sm text-[var(--ink)]">
                   {project.highlights.map((item) => (
@@ -250,7 +277,7 @@ export default function HomePage() {
             {PROFILE.name} | {PROFILE.role}
           </p>
           <p className="font-mono">
-            ReceiptLens | PageAudit AI | Pundia
+            Pundia | ReceiptLens | PageAudit AI
           </p>
         </div>
       </footer>
