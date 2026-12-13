@@ -29,6 +29,12 @@ export default function HomePage() {
             defense, and golden eval suites.
           </p>
 
+          <p className="text-sm text-[var(--ink-muted)]">
+            Background: 3 years as a freelance UI/UX designer (2022-2025) and
+            B2B retail supplies business owner before building production AI
+            products.
+          </p>
+
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href="#work"
