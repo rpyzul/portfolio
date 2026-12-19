@@ -157,7 +157,7 @@ export default function HomePage() {
                   04 / The builder
                 </p>
                 <p className="text-[14px] text-[var(--color-ash)]">
-                  UI/UX (2022-2025) + B2B retail + AI workflows.
+                  Product design, retail operations, and shipped work.
                 </p>
               </MotionReveal>
             </ParallaxLayer>

@@ -22,12 +22,10 @@ const SURFACE_CLASS: Record<NonNullable<LayeredSectionProps['surface']>, string>
 };
 
 /**
- * Physical layered editorial section:
- * - On desktop (>=1024px): pins at the exact height so taller sections remain
- *   100% scrollable, then smoothly recedes (scale + translateY + depth veil)
- *   as the next section physically glides up over it.
- * - On mobile (<1024px): keeps natural thumb scrolling (zero scroll traps)
- *   while preserving layered top shadows and multi-plane watermark parallax.
+ * Physical layered editorial section — FULL fidelity on mobile & desktop:
+ * Pins at the exact height so taller sections remain 100% scrollable,
+ * then smoothly recedes (scale + translateY + depth veil) as the next
+ * section physically glides up over it.
  */
 export function LayeredSection({
   id,
@@ -41,18 +39,14 @@ export function LayeredSection({
 }: LayeredSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [stickyTop, setStickyTop] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
   const [depth, setDepth] = useState(0); // 0 = active foreground, 1 = pushed back under next layer
   const [watermarkShift, setWatermarkShift] = useState(0);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
 
     function measure() {
-      const desktop = mq.matches;
-      setIsDesktop(desktop);
       const node = sectionRef.current;
       if (!node) return;
       const vh = window.innerHeight || 1;
@@ -72,10 +66,10 @@ export function LayeredSection({
       const vh = window.innerHeight || 1;
       const next = node.nextElementSibling as HTMLElement | null;
 
-      // Watermark parallax across viewport travel (works smoothly on mobile & desktop!)
+      // Watermark parallax across viewport travel (same full feel on mobile & desktop)
       const rect = node.getBoundingClientRect();
       const centerNorm = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
-      setWatermarkShift(centerNorm * (mq.matches ? -64 : -30));
+      setWatermarkShift(centerNorm * -64);
 
       // Recede effect driven by how far the NEXT section has slid over this one
       if (next && next.hasAttribute('data-layered-section')) {
@@ -101,19 +95,17 @@ export function LayeredSection({
     updateDepth();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
-    mq.addEventListener('change', onResize);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
-      mq.removeEventListener('change', onResize);
     };
   }, []);
 
-  const recedeScale = isDesktop ? 1 - depth * 0.055 : 1 - depth * 0.025;
-  const recedeY = isDesktop ? depth * -34 : depth * -12;
-  const veilOpacity = depth * (isDesktop ? 0.58 : 0.35);
+  const recedeScale = 1 - depth * 0.055;
+  const recedeY = depth * -32;
+  const veilOpacity = depth * 0.58;
 
   return (
     <section
@@ -123,8 +115,8 @@ export function LayeredSection({
       data-layered-section="true"
       style={{
         zIndex: index * 10,
-        position: isDesktop ? 'sticky' : 'relative',
-        top: isDesktop ? `${stickyTop}px` : undefined,
+        position: 'sticky',
+        top: `${stickyTop}px`,
       }}
       className={`scroll-mt-16 ${SURFACE_CLASS[surface]} ${
         isFirst
