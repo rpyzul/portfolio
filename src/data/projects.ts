@@ -3,23 +3,25 @@ export interface PortfolioProject {
   slug: string;
   featured?: boolean;
   name: string;
-  tagline: string;
+  category: string;
   summary: string;
+  outcomes: string[];
+  imageSrc: string;
+  imageAlt: string;
   liveUrl: string;
   liveLabel: string;
-  repoUrl?: string;
-  decisionNoteUrl?: string;
   caseStudyPath?: string;
-  proofBadges: string[];
-  flagshipMetrics?: Array<{ value: string; label: string }>;
-  highlights: string[];
-  stack: string[];
 }
 
-export interface BuildPrinciple {
+export interface WorkPrinciple {
   number: string;
   title: string;
   description: string;
+}
+
+export interface SocialLink {
+  label: string;
+  href: string;
 }
 
 export const PROFILE = {
@@ -28,135 +30,96 @@ export const PROFILE = {
   location: 'Indonesia (UTC+7)',
   availability: 'Open to Global Remote',
   email: 'arifizzulmujahid@gmail.com',
-  githubUrl: 'https://github.com/rpyzul',
-  githubHandle: 'rpyzul',
+  bio: 'With a background in UI/UX design (2022-2025) and B2B retail, I use AI workflows to go from idea and spec to live web and Android products.',
 } as const;
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arifizzul/' },
+  {
+    label: 'Upwork',
+    href: 'https://www.upwork.com/freelancers/~01c415c6cff5330f60?mp_source=share',
+  },
+  { label: 'Contra', href: 'https://contra.com/arifizzul/' },
+  { label: 'X', href: 'https://x.com/ripizul' },
+  { label: 'GitHub', href: 'https://github.com/rpyzul' },
+];
 
 export const PROJECTS: PortfolioProject[] = [
   {
     index: '01',
     slug: 'pundia',
+    featured: true,
     name: 'Pundia',
-    tagline:
-      'Offline-first Android fintech & voice-assisted POS built for small shop owners (UMKM).',
+    category: 'Android App & Voice POS',
     summary:
-      'Full-featured React 19 + Capacitor 9 Android app with 4 custom Java plugins, WhatsApp-style PundiAssist voice capture, verified Google Drive OAuth backup, 143 automated tests across 20 suites, and an interactive 5-engine conversion website.',
+      'An offline-first cash, stock, and customer credit app built for small shop owners in Indonesia.',
+    outcomes: [
+      'Press-and-hold voice entry and personal Google Drive backup designed for busy counter hours.',
+      'Field-tested with real shop owners via WhatsApp and protected by 143 automated checks.',
+    ],
+    imageSrc: '/images/pundia.png',
+    imageAlt: 'Pundia website showing voice entry card, mobile cash ledger, and WhatsApp receipt preview',
     liveUrl: 'https://pundia.my.id',
-    liveLabel: 'Visit pundia.my.id',
+    liveLabel: 'Visit live site',
     caseStudyPath: '/pundia',
-    proofBadges: [
-      '143/143 Tests (20 Suites)',
-      '4 Native Android Plugins',
-      'Voice PundiAssist',
-      'Google Drive OAuth',
-    ],
-    highlights: [
-      'Built PundiAssist (custom VoiceInputPlugin.java + Android SpeechRecognizer) modeled on WhatsApp press-and-hold voice notes with slide-to-cancel, slide-to-lock, and 1-tap review for fast stock sales and expense capture.',
-      'Engineered offline-first multi-pocket cash, inventory cards, DP/Tempo installments, 6 Business Radars, and verified personal Google Drive OAuth backup (drive.appdata) with pre-restore safety archives.',
-      'Enforced production safety via 143/143 Vitest tests (AST Rules-of-Hooks check + automated jargon-free copywriting gates for 30-55+ users), GitHub Actions APK/AAB CI/CD, and WhatsApp APK testing with real UMKM owners.',
-    ],
-    stack: [
-      'React 19',
-      'TypeScript',
-      'Tailwind v4',
-      'Dexie / IndexedDB',
-      'Capacitor 9 (Java)',
-      'Framer Motion',
-      'Google Drive OAuth',
-      'Vitest',
-    ],
   },
   {
     index: '02',
     slug: 'sanding',
     name: 'Sanding',
-    tagline:
-      'DIY digital wedding invitation platform with a 6-step no-login editor, 10 Living Multi-Room templates, and Midtrans checkout.',
+    category: 'Web Platform',
     summary:
-      'Full-stack Next.js 15 + Prisma + Supabase platform letting Indonesian couples design, preview, and publish personal wedding invitations from mobile or desktop at a flat Rp89,000 fee for 6 months, with zero drag-and-drop clutter.',
+      'A 6-step, no-login digital wedding invitation editor with 10 curated templates and flat pricing.',
+    outcomes: [
+      'Couples build and preview on their phone before paying.',
+      'Automated online checkout, instant activation, and privacy-first guest links.',
+    ],
+    imageSrc: '/images/sanding.png',
+    imageAlt: 'Sanding homepage showing the wedding invitation editor preview and mobile mockup',
     liveUrl: 'https://sanding.web.id',
-    liveLabel: 'Visit sanding.web.id',
-    proofBadges: [
-      '10 Curated Templates',
-      '6-Step Try-First Editor',
-      'Midtrans Snap Webhook',
-      'Vitest + Playwright E2E',
-    ],
-    highlights: [
-      'Built a Try-First 6-step guided editor with localStorage autosave, client-side image compression, 30 WCAG AA curated palettes (no free color picker), and 8 built-in audio tracks plus custom uploads.',
-      'Engineered Shared Living Stage multi-room templates with 60fps material transitions, ambient motion obeying prefers-reduced-motion, and noindex/nofollow privacy on guest invitation routes (/u/[slug]).',
-      'Integrated timing-safe SHA-512 Midtrans Snap payment webhook verification, idempotent PAID activation, Open Graph PNG generation (/api/og/[slug]), and mobile/desktop Playwright E2E tests.',
-    ],
-    stack: [
-      'Next.js 15',
-      'React 19',
-      'TypeScript',
-      'Tailwind v4',
-      'Prisma',
-      'Supabase',
-      'GSAP',
-      'Zod',
-      'Midtrans',
-      'Playwright',
-      'Vitest',
-    ],
+    liveLabel: 'Visit live site',
   },
   {
     index: '03',
     slug: 'wiro-rakindo',
     name: 'Wiro Rakindo',
-    tagline:
-      'B2B retail equipment website with interactive 3D gondola previews, store area estimator, and WhatsApp quotation builder.',
+    category: '3D B2B Storefront',
     summary:
-      'Commercial React 19 + Three.js storefront and configurator for a Surakarta retail fixtures supplier (5+ years, 700+ deliveries, 20+ provinces), turning complex gondola shelving specs into instant, structured quotation requests.',
+      'An interactive retail shelving website (5+ years, 700+ deliveries) with 3D previews and a store space estimator.',
+    outcomes: [
+      'Helps minimarket buyers preview rack layouts and colors online.',
+      'Turns complex B2B orders into ready-to-send WhatsApp quotation requests.',
+    ],
+    imageSrc: '/images/wiro-rakindo.png',
+    imageAlt: 'Wiro Rakindo homepage featuring an interactive 3D gondola rack viewer and estimator',
     liveUrl: 'https://wirorakindo.com',
-    liveLabel: 'Visit wirorakindo.com',
-    proofBadges: [
-      '3D Three.js Viewers',
-      '700+ Deliveries',
-      '20+ Provinces',
-      'Unit-Tested Pricing',
-    ],
-    highlights: [
-      'Built interactive 3D gondola and miniature store viewers (Three.js) alongside a store area estimator, powder-coat color picker, and interactive POS demo modal for minimarket and wholesale buyers.',
-      'Engineered structured quotation previews and WhatsApp checkout handoffs backed by unit-tested pricing, checkout, quotation, and SEO modules.',
-      'Enforced strict readability and accessibility rules: zero sub-12px text, 44x44px minimum touch targets, visible keyboard focus outlines, skip-to-content navigation, and zero placeholder clients.',
-    ],
-    stack: [
-      'React 19',
-      'TypeScript',
-      'Vite',
-      'Tailwind v4',
-      'Three.js',
-      'Lucide Icons',
-      'Node Test Runner',
-    ],
+    liveLabel: 'Visit live site',
   },
 ];
 
-export const PRINCIPLES: BuildPrinciple[] = [
+export const PRINCIPLES: WorkPrinciple[] = [
   {
     number: '01',
-    title: 'Product Spec Before Code',
+    title: 'Start with the problem',
     description:
-      'Every build starts with a focused PRD or mini-spec defining the real user bottleneck, smallest testable MVP, explicit non-goals, and clear success criteria.',
+      'A short spec before building: who it is for, the smallest MVP worth testing, and what success looks like.',
   },
   {
     number: '02',
-    title: 'Security & Privacy Guardrails Early',
+    title: 'Keep it simple to use',
     description:
-      'API keys stay server-side, user inputs pass Zod schemas, payment webhooks verify SHA-512 signatures, and personal invitation routes enforce noindex privacy.',
+      'Clear hierarchy, comfortable reading size, and smooth mobile flows for everyday, non-technical users.',
   },
   {
     number: '03',
-    title: 'Accessibility & Readability First',
+    title: 'Safe by default',
     description:
-      'Interfaces enforce crisp contrast, comfortable typography floors, 44x44px touch targets, reduced-motion support, and frictionless mobile-first workflows.',
+      'User privacy, protected data, and reliable payments are planned from day one instead of patched later.',
   },
   {
     number: '04',
-    title: 'Iterative QA & AGENTS.md Discipline',
+    title: 'Ship and test with real people',
     description:
-      'AI tools accelerate decomposition and execution inside strict workspace rules, backed by automated unit tests, Playwright E2E checks, and real user feedback.',
+      'Fast AI-assisted builds checked by automated tests and direct feedback from actual users.',
   },
 ];

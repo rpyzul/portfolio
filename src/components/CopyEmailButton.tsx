@@ -3,26 +3,32 @@
 import { useState } from 'react';
 import { PROFILE } from '@/data/projects';
 
-export function CopyEmailButton({ className = '' }: { className?: string }) {
-  const [copied, setCopied] = useState(false);
+export function CopyEmailButton() {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setStatus('copied');
+      window.setTimeout(() => setStatus('idle'), 2200);
     } catch {
-      // Clipboard may be blocked in restricted contexts
+      setStatus('error');
+      window.setTimeout(() => setStatus('idle'), 2200);
     }
   }
 
   return (
     <button
       type="button"
-      onClick={() => void handleCopy()}
-      className={`min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150 ${className}`}
+      onClick={handleCopy}
+      className="opx-pill-muted"
+      aria-live="polite"
     >
-      {copied ? 'Email Copied' : 'Copy Email'}
+      {status === 'copied'
+        ? 'Email copied'
+        : status === 'error'
+          ? 'Copy manually'
+          : 'Copy email'}
     </button>
   );
 }

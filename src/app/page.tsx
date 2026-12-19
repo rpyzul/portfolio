@@ -1,290 +1,269 @@
 import Link from 'next/link';
 import { CopyEmailButton } from '@/components/CopyEmailButton';
 import { SiteHeader } from '@/components/SiteHeader';
-import { PRINCIPLES, PROFILE, PROJECTS } from '@/data/projects';
+import { PRINCIPLES, PROFILE, PROJECTS, SOCIAL_LINKS } from '@/data/projects';
 
 export default function HomePage() {
+  const [featured, ...secondaryProjects] = PROJECTS;
+  const linkedinUrl = SOCIAL_LINKS.find((link) => link.label === 'LinkedIn')?.href ?? '#contact';
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-void-black)] text-[var(--color-bone-white)] flex flex-col">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 py-10 sm:py-14 space-y-16">
-        <section aria-labelledby="hero-heading" className="max-w-3xl space-y-5">
-          <p className="font-mono text-xs sm:text-sm font-medium text-[var(--ink-muted)]">
-            {PROFILE.role} | {PROFILE.location} | {PROFILE.availability}
-          </p>
-
-          <h1
-            id="hero-heading"
-            className="font-display font-semibold tracking-tight text-[var(--ink)]"
-            style={{ fontSize: 'clamp(2.1rem, 4.5vw, 3.35rem)', lineHeight: 1.08 }}
-          >
-            I build practical AI products from spec to live production.
-          </h1>
-
-          <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-            Self-taught product builder shipping offline-first fintech software
-            on Android (Pundia), a full-stack digital wedding invitation platform
-            (Sanding), and an interactive 3D B2B retail configurator (Wiro
-            Rakindo).
-          </p>
-
-          <p className="text-sm text-[var(--ink-muted)]">
-            Background: 3 years as a freelance UI/UX designer (2022-2025) and
-            B2B retail supplies business owner before building production AI
-            products.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href="#work"
-              className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors duration-150"
+      <main className="w-full flex-1">
+        {/* Hero */}
+        <section
+          aria-labelledby="hero-heading"
+          className="px-6 sm:px-12 lg:px-20 pt-14 sm:pt-24 lg:pt-32 pb-20 sm:pb-28 lg:pb-36"
+        >
+          <div className="max-w-[1160px] space-y-8 sm:space-y-10">
+            <h1
+              id="hero-heading"
+              className="font-normal text-[var(--color-bone-white)] tracking-[-0.03em]"
+              style={{ fontSize: 'clamp(2.5rem, 6.8vw, 6.2rem)', lineHeight: 1.02 }}
             >
-              Inspect Live Work
-            </a>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150"
-            >
-              GitHub ({PROFILE.githubHandle})
-            </a>
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150"
-            >
-              Email Me
-            </a>
-            <CopyEmailButton />
+              I turn business problems into shipped products.
+            </h1>
+
+            <p className="max-w-[640px] text-[17px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
+              {PROFILE.role} based in {PROFILE.location}. {PROFILE.bio}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#work" className="opx-pill">
+                View projects
+              </a>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="opx-pill-muted"
+              >
+                LinkedIn
+              </a>
+              <a href={`mailto:${PROFILE.email}`} className="opx-pill-muted">
+                Email me
+              </a>
+            </div>
           </div>
         </section>
 
-        <section id="work" aria-labelledby="work-heading" className="space-y-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <hr className="opx-divider" />
+
+        {/* Selected Work */}
+        <section
+          id="work"
+          aria-labelledby="work-heading"
+          className="px-6 sm:px-12 lg:px-20 py-20 sm:py-28 lg:py-36 space-y-16 sm:space-y-24"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2
               id="work-heading"
-              className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]"
+              className="text-[32px] sm:text-[46px] font-normal tracking-[-0.02em] leading-[1.15] text-[var(--color-bone-white)]"
             >
               Selected Work
             </h2>
-            <p className="font-mono text-xs text-[var(--ink-muted)]">
-              3 shipped builds ready to inspect in 30 seconds
+            <p className="text-[14px] text-[var(--color-ash-gray)]">
+              {PROJECTS.length} live products ready to open
             </p>
           </div>
 
-          <div className="space-y-6">
-            {PROJECTS.map((project) => (
-              <article
-                key={project.slug}
-                className={`rounded-[12px] bg-[var(--surface)] p-5 sm:p-7 space-y-5 ${
-                  project.featured
-                    ? 'border-2 border-[var(--accent)]'
-                    : 'border border-[var(--border)]'
-                }`}
+          {/* Featured Project: Pundia */}
+          {featured && (
+            <article className="space-y-6 sm:space-y-8">
+              <a
+                href={featured.caseStudyPath ?? featured.liveUrl}
+                className="block w-full overflow-hidden bg-[var(--color-surface-black)]"
               >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-xs font-medium text-[var(--ink-muted)]">
-                        {project.index}
-                      </span>
-                      {project.featured && (
-                        <span className="rounded-[4px] bg-[var(--accent)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-ink)]">
-                          Flagship Product
-                        </span>
-                      )}
-                      <h3 className="font-display text-2xl font-semibold text-[var(--ink)]">
-                        {project.name}
-                      </h3>
-                    </div>
-                    <p className="text-sm sm:text-base font-medium text-[var(--ink)]">
-                      {project.tagline}
-                    </p>
-                  </div>
+                <img
+                  src={featured.imageSrc}
+                  alt={featured.imageAlt}
+                  width={1440}
+                  height={900}
+                  fetchPriority="high"
+                  className="w-full h-auto aspect-[16/10] object-cover object-top block transition-opacity duration-200 hover:opacity-90"
+                />
+              </a>
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.proofBadges.map((badge) => (
-                      <span
-                        key={badge}
-                        className="rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--accent-soft-ink)]"
-                      >
-                        {badge}
-                      </span>
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 lg:gap-12">
+                <div className="space-y-3 max-w-[700px]">
+                  <p className="text-[14px] text-[var(--color-ash-gray)]">
+                    {featured.index} / {featured.category}
+                  </p>
+                  <h3 className="text-[28px] sm:text-[35px] font-normal tracking-[-0.02em] leading-[1.2] text-[var(--color-bone-white)]">
+                    {featured.name}
+                  </h3>
+                  <p className="text-[17px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
+                    {featured.summary}
+                  </p>
+                  <ul className="space-y-1.5 pt-1 text-[16px] leading-[1.6] text-[var(--color-bone-white)]">
+                    {featured.outcomes.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-                  {project.summary}
-                </p>
-
-                {project.flagshipMetrics && (
-                  <dl
-                    aria-label={`${project.name} verified engineering metrics`}
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5"
+                <div className="flex flex-wrap items-center gap-3 shrink-0 lg:pt-7">
+                  {featured.caseStudyPath && (
+                    <Link href={featured.caseStudyPath} className="opx-pill">
+                      View case study
+                    </Link>
+                  )}
+                  <a
+                    href={featured.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="opx-pill-muted"
                   >
-                    {project.flagshipMetrics.map((metric) => (
-                      <div key={metric.label} className="space-y-0.5">
-                        <dt className="font-mono text-base sm:text-lg font-bold text-[var(--accent)] num-tabular">
-                          {metric.value}
-                        </dt>
-                        <dd className="text-xs text-[var(--ink-muted)]">
-                          {metric.label}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+                    {featured.liveLabel}
+                  </a>
+                </div>
+              </div>
+            </article>
+          )}
 
-                <ul className="space-y-2 text-sm text-[var(--ink)]">
-                  {project.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+          {/* Secondary Projects Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 sm:gap-14 pt-4">
+            {secondaryProjects.map((project) => (
+              <article key={project.slug} className="space-y-5 flex flex-col">
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full overflow-hidden bg-[var(--color-surface-black)]"
+                >
+                  <img
+                    src={project.imageSrc}
+                    alt={project.imageAlt}
+                    width={1440}
+                    height={900}
+                    loading="lazy"
+                    className="w-full h-auto aspect-[16/10] object-cover object-top block transition-opacity duration-200 hover:opacity-90"
+                  />
+                </a>
 
-                <div className="flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-[6px] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 font-mono text-xs text-[var(--ink-muted)]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                <div className="space-y-2.5 flex-1">
+                  <p className="text-[14px] text-[var(--color-ash-gray)]">
+                    {project.index} / {project.category}
+                  </p>
+                  <h3 className="text-[24px] sm:text-[26px] font-normal tracking-[-0.015em] leading-[1.3] text-[var(--color-bone-white)]">
+                    {project.name}
+                  </h3>
+                  <p className="text-[16px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
+                    {project.summary}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[var(--border)]">
+                <div className="pt-1">
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors duration-150"
+                    className="opx-pill"
                   >
                     {project.liveLabel}
                   </a>
-
-                  {project.caseStudyPath && (
-                    <Link
-                      href={project.caseStudyPath}
-                      className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150"
-                    >
-                      Read Full Case Study
-                    </Link>
-                  )}
-
-                  {project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150"
-                    >
-                      GitHub Code
-                    </a>
-                  )}
-
-                  {project.decisionNoteUrl && (
-                    <a
-                      href={project.decisionNoteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:border-[var(--border-control)] transition-colors duration-150"
-                    >
-                      Decision Note
-                    </a>
-                  )}
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section
-          id="process"
-          aria-labelledby="process-heading"
-          className="space-y-6"
-        >
-          <div className="border-b border-[var(--border)] pb-3">
-            <h2
-              id="process-heading"
-              className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]"
-            >
-              How I Build
-            </h2>
-          </div>
+        <hr className="opx-divider" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* How I Work */}
+        <section
+          id="approach"
+          aria-labelledby="approach-heading"
+          className="px-6 sm:px-12 lg:px-20 py-20 sm:py-28 lg:py-32 space-y-12 sm:space-y-16"
+        >
+          <h2
+            id="approach-heading"
+            className="text-[32px] sm:text-[46px] font-normal tracking-[-0.02em] leading-[1.15] text-[var(--color-bone-white)]"
+          >
+            How I Work
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
             {PRINCIPLES.map((item) => (
               <div
                 key={item.number}
-                className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2"
+                className="space-y-3 border-t border-[var(--color-charcoal-hairline)] pt-6"
               >
-                <p className="font-mono text-xs font-medium text-[var(--accent)]">
+                <p className="text-[14px] text-[var(--color-ash-gray)]">
                   {item.number}
                 </p>
-                <h3 className="text-base font-bold text-[var(--ink)]">
+                <h3 className="text-[22px] sm:text-[26px] font-normal tracking-[-0.015em] leading-[1.3] text-[var(--color-bone-white)]">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                <p className="text-[16px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
                   {item.description}
                 </p>
               </div>
             ))}
           </div>
         </section>
-
-        <section
-          id="contact"
-          aria-labelledby="contact-heading"
-          className="rounded-[12px] border border-[var(--border-control)] bg-[var(--surface)] p-6 sm:p-8 space-y-4"
-        >
-          <h2
-            id="contact-heading"
-            className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]"
-          >
-            Open to remote AI Product Builder &amp; AI Solutions roles
-          </h2>
-          <p className="max-w-2xl text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-            If your team needs someone who thinks through user workflows, builds
-            and tests the AI pipeline safely, and sweats product UX details, feel
-            free to reach out directly.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors duration-150"
-            >
-              {PROFILE.email}
-            </a>
-            <CopyEmailButton />
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center justify-center rounded-[6px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors duration-150"
-            >
-              github.com/{PROFILE.githubHandle}
-            </a>
-          </div>
-        </section>
       </main>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--surface)] py-5">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
-          <p>
-            {PROFILE.name} | {PROFILE.role}
-          </p>
-          <p className="font-mono">
-            Pundia | Sanding | Wiro Rakindo
-          </p>
+      <hr className="opx-divider" />
+
+      {/* Footer 3-Column Contact & Network */}
+      <footer
+        id="contact"
+        className="w-full px-6 sm:px-12 lg:px-20 py-16 sm:py-24 lg:py-28"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16">
+          <div className="space-y-4">
+            <h2 className="text-[20px] font-normal text-[var(--color-bone-white)]">
+              {PROFILE.name}
+            </h2>
+            <div className="space-y-1 text-[17px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
+              <p>{PROFILE.role}</p>
+              <p>{PROFILE.location}</p>
+              <p>{PROFILE.availability}</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="text-[20px] font-normal text-[var(--color-bone-white)]">
+              Enquiries
+            </h2>
+            <div className="space-y-4">
+              <p className="text-[17px] sm:text-[18px] leading-[1.67] text-[var(--color-ash-gray)]">
+                Let&apos;s build something useful together.
+              </p>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="block text-[17px] sm:text-[18px] text-[var(--color-bone-white)] hover:text-[var(--color-ash-gray)] transition-colors duration-150 break-all"
+              >
+                {PROFILE.email}
+              </a>
+              <div className="pt-1">
+                <CopyEmailButton />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="text-[20px] font-normal text-[var(--color-bone-white)]">
+              Network
+            </h2>
+            <ul className="space-y-2">
+              {SOCIAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center text-[17px] sm:text-[18px] text-[var(--color-ash-gray)] hover:text-[var(--color-bone-white)] transition-colors duration-150"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </footer>
     </div>
