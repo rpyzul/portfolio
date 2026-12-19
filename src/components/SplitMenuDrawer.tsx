@@ -48,7 +48,7 @@ export function SplitMenuDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
-      className="fixed inset-0 z-50 grid grid-cols-1 lg:grid-cols-2"
+      className="fixed inset-0 z-[120] grid grid-cols-1 lg:grid-cols-2"
     >
       {/* Left dark editorial panel */}
       <div className="drawer-dark-in relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]">

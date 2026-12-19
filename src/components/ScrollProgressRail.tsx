@@ -33,7 +33,7 @@ export function ScrollProgressRail() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-transparent"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[110] h-[2px] bg-transparent"
     >
       <div
         className="h-full w-full origin-left bg-[var(--color-brass)] will-change-transform"

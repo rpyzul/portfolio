@@ -73,7 +73,7 @@ export function SiteHeader() {
       <ScrollProgressRail />
 
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-[100] transition-all duration-300 ${
           scrolled
             ? 'bg-[var(--color-void)]/92 backdrop-blur-md border-b border-[var(--color-hairline)]'
             : 'bg-gradient-to-b from-[#050505]/85 to-transparent border-b border-transparent'
