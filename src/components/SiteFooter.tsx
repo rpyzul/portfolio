@@ -12,7 +12,7 @@ export function SiteFooter() {
   return (
     <footer
       id="contact"
-      className="border-t border-[var(--color-hairline)] bg-[var(--color-void)] px-6 sm:px-10 lg:px-14 pt-20 pb-12"
+      className="relative z-[80] border-t border-[var(--color-hairline-strong)] bg-[var(--color-void)] shadow-[0_-24px_64px_rgba(0,0,0,0.85)] px-6 sm:px-10 lg:px-14 pt-20 pb-12"
     >
       <div className="space-y-16">
         {/* Top Row: Monogram + Ready to build */}

@@ -1,11 +1,7 @@
 import Link from 'next/link';
 import { CapabilitiesList } from '@/components/CapabilitiesList';
 import { FaqAccordion } from '@/components/FaqAccordion';
-import {
-  EditorialRule,
-  MotionReveal,
-  ParallaxLayer,
-} from '@/components/MotionPrimitives';
+import { LayeredSection } from '@/components/LayeredDeck';
 import { ScrollHero } from '@/components/ScrollHero';
 import { ShowcaseCards } from '@/components/ShowcaseCards';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -18,19 +14,28 @@ export default function HomePage() {
       <SiteHeader />
 
       <main className="w-full flex-1">
-        {/* 1. Instant Editorial Hero + Quick-Jump Strip */}
-        <ScrollHero />
+        {/* Layer 1: Hero (base plate — recedes smoothly as Selected Work slides up over it) */}
+        <LayeredSection
+          index={1}
+          isFirst
+          surface="void"
+          watermark="AI"
+          className="min-h-[82dvh] lg:min-h-[96dvh] flex flex-col justify-center"
+        >
+          <ScrollHero />
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 2. SELECTED WORK (Proof First — Crisp 3-Column Framed Cards) */}
-        <section
+        {/* Layer 2: Selected Work */}
+        <LayeredSection
           id="work"
-          aria-labelledby="work-heading"
-          className="scroll-mt-20 px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
+          ariaLabelledBy="work-heading"
+          index={2}
+          surface="charcoal"
+          watermark="01"
+          className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <MotionReveal variant="mask" className="space-y-2.5">
+            <div className="space-y-2.5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 01 / Selected work
               </p>
@@ -40,27 +45,26 @@ export default function HomePage() {
               >
                 Shipped &amp; live<span className="brass-dot">.</span>
               </h2>
-            </MotionReveal>
-            <MotionReveal variant="right" delayMs={100}>
-              <Link href="/work" className="btn-outline self-start sm:self-auto">
-                Compare all details
-              </Link>
-            </MotionReveal>
+            </div>
+            <Link href="/work" className="btn-outline self-start sm:self-auto">
+              Compare all details
+            </Link>
           </div>
 
           <ShowcaseCards projects={PROJECTS} />
-        </section>
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 3. CAPABILITIES (Interactive Illuminated List) */}
-        <section
+        {/* Layer 3: Capabilities */}
+        <LayeredSection
           id="capabilities"
-          aria-labelledby="capabilities-heading"
-          className="scroll-mt-20 px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
+          ariaLabelledBy="capabilities-heading"
+          index={3}
+          surface="obsidian"
+          watermark="02"
+          className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            <MotionReveal variant="mask" className="lg:col-span-7 space-y-2.5">
+            <div className="lg:col-span-7 space-y-2.5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 02 / Capabilities
               </p>
@@ -70,47 +74,40 @@ export default function HomePage() {
               >
                 What I build<span className="brass-dot">.</span>
               </h2>
-            </MotionReveal>
-            <MotionReveal variant="right" delayMs={100} className="lg:col-span-5">
-              <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[var(--color-ash)] lg:text-right">
-                Five connected skills, one owner. Hover or tap any row to inspect deliverables.
-              </p>
-            </MotionReveal>
+            </div>
+            <p className="lg:col-span-5 text-[15px] sm:text-[16px] leading-[1.6] text-[var(--color-ash)] lg:text-right">
+              Five connected skills, one owner. Hover or tap any row to inspect deliverables.
+            </p>
           </div>
 
-          <MotionReveal variant="lift" delayMs={120}>
-            <CapabilitiesList />
-          </MotionReveal>
-        </section>
+          <CapabilitiesList />
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 4. ONE BUILDER, THE WHOLE SYSTEM */}
-        <section
+        {/* Layer 4: One Builder, The Whole System */}
+        <LayeredSection
           id="system"
-          aria-labelledby="system-heading"
-          className="scroll-mt-20 bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-12 overflow-x-clip"
+          ariaLabelledBy="system-heading"
+          index={4}
+          surface="slate"
+          watermark="03"
+          className="px-6 sm:px-10 lg:px-14 py-20 sm:py-28 lg:py-32 space-y-12"
         >
-          <ParallaxLayer offset={-12}>
-            <MotionReveal variant="mask" className="space-y-3">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                03 / One builder, the whole system
-              </p>
-              <h2
-                id="system-heading"
-                className="font-display font-bold text-[clamp(3rem,6.2vw,5.4rem)] text-[var(--color-bone)]"
-              >
-                Product<span className="brass-dot">.</span> Interface<span className="brass-dot">.</span> System<span className="brass-dot">.</span>
-              </h2>
-            </MotionReveal>
-          </ParallaxLayer>
+          <div className="space-y-3">
+            <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+              03 / One builder, the whole system
+            </p>
+            <h2
+              id="system-heading"
+              className="font-display font-bold text-[clamp(3rem,6.2vw,5.4rem)] text-[var(--color-bone)]"
+            >
+              Product<span className="brass-dot">.</span> Interface<span className="brass-dot">.</span> System<span className="brass-dot">.</span>
+            </h2>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[var(--color-hairline-strong)]">
-            {SYSTEM_PILLARS.map((pillar, idx) => (
-              <MotionReveal
+            {SYSTEM_PILLARS.map((pillar) => (
+              <div
                 key={pillar.number}
-                variant="lift"
-                delayMs={idx * 100}
                 className="flex flex-col justify-between gap-7 border-b md:border-b-0 md:border-r last:border-r-0 border-[var(--color-hairline-strong)] py-8 md:px-7 first:md:pl-0 last:md:pr-0"
               >
                 <div className="space-y-3.5">
@@ -130,29 +127,30 @@ export default function HomePage() {
                 >
                   {pillar.linkLabel}
                 </Link>
-              </MotionReveal>
+              </div>
             ))}
           </div>
-        </section>
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 5. THE BUILDER (Concise Background) */}
-        <section
+        {/* Layer 5: The Builder */}
+        <LayeredSection
           id="builder"
-          aria-labelledby="builder-heading"
-          className="scroll-mt-20 px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 editorial-guides"
+          ariaLabelledBy="builder-heading"
+          index={5}
+          surface="void"
+          watermark="04"
+          className="px-6 sm:px-10 lg:px-14 py-20 sm:py-28 lg:py-32 editorial-guides"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <MotionReveal variant="left" className="lg:col-span-4 space-y-2">
+            <div className="lg:col-span-4 space-y-2">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 04 / The builder
               </p>
               <p className="text-[14px] text-[var(--color-ash)]">
                 UI/UX (2022-2025) + B2B retail + AI workflows.
               </p>
-            </MotionReveal>
-            <MotionReveal variant="right" delayMs={90} className="lg:col-span-8 space-y-6">
+            </div>
+            <div className="lg:col-span-8 space-y-6">
               <h2
                 id="builder-heading"
                 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]"
@@ -170,20 +168,21 @@ export default function HomePage() {
                   Inspect flagship Pundia
                 </Link>
               </div>
-            </MotionReveal>
+            </div>
           </div>
-        </section>
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 6. FAQ */}
-        <section
+        {/* Layer 6: FAQ */}
+        <LayeredSection
           id="faq"
-          aria-labelledby="faq-heading"
-          className="scroll-mt-20 px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28"
+          ariaLabelledBy="faq-heading"
+          index={6}
+          surface="charcoal"
+          watermark="05"
+          className="px-6 sm:px-10 lg:px-14 py-20 sm:py-28 lg:py-32"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-            <MotionReveal variant="left" className="lg:col-span-4 space-y-5 lg:sticky lg:top-28 lg:self-start">
+            <div className="lg:col-span-4 space-y-5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 05 / FAQ
               </p>
@@ -202,47 +201,45 @@ export default function HomePage() {
               >
                 {PROFILE.email}
               </a>
-            </MotionReveal>
+            </div>
 
-            <MotionReveal variant="lift" delayMs={100} className="lg:col-span-8">
+            <div className="lg:col-span-8">
               <FaqAccordion />
-            </MotionReveal>
+            </div>
           </div>
-        </section>
+        </LayeredSection>
 
-        <EditorialRule />
-
-        {/* 7. Clean Focused CTA */}
-        <section
-          aria-labelledby="cta-heading"
-          className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-20 sm:py-28 overflow-x-clip"
+        {/* Layer 7: Clean Focused CTA */}
+        <LayeredSection
+          ariaLabelledBy="cta-heading"
+          index={7}
+          surface="slate"
+          className="px-6 sm:px-10 lg:px-14 py-24 sm:py-32"
         >
-          <ParallaxLayer offset={-10}>
-            <MotionReveal variant="scale" className="mx-auto max-w-[780px] text-center space-y-7">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                Open to global remote &amp; select builds
-              </p>
-              <h2
-                id="cta-heading"
-                className="font-display font-extrabold text-[clamp(3.2rem,7.2vw,6.2rem)] text-[var(--color-bone)]"
-              >
-                Let&apos;s build something real<span className="brass-dot">.</span>
-              </h2>
-              <p className="mx-auto max-w-[500px] text-[16px] leading-[1.6] text-[var(--color-ash)]">
-                Hiring an AI Product Builder or scoping a focused MVP? Share your goal and I will
-                reply with clear next steps.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <Link href="/start" className="btn-brass">
-                  Start a project
-                </Link>
-                <Link href="/work" className="btn-outline">
-                  Browse all work
-                </Link>
-              </div>
-            </MotionReveal>
-          </ParallaxLayer>
-        </section>
+          <div className="mx-auto max-w-[780px] text-center space-y-7">
+            <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+              Open to global remote &amp; select builds
+            </p>
+            <h2
+              id="cta-heading"
+              className="font-display font-extrabold text-[clamp(3.2rem,7.2vw,6.2rem)] text-[var(--color-bone)]"
+            >
+              Let&apos;s build something real<span className="brass-dot">.</span>
+            </h2>
+            <p className="mx-auto max-w-[500px] text-[16px] leading-[1.6] text-[var(--color-ash)]">
+              Hiring an AI Product Builder or scoping a focused MVP? Share your goal and I will
+              reply with clear next steps.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link href="/start" className="btn-brass">
+                Start a project
+              </Link>
+              <Link href="/work" className="btn-outline">
+                Browse all work
+              </Link>
+            </div>
+          </div>
+        </LayeredSection>
       </main>
 
       <SiteFooter />
