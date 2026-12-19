@@ -77,12 +77,12 @@ export default function PundiaCaseStudyPage() {
             </p>
           </header>
 
-          <div className="w-full overflow-hidden bg-[var(--color-surface-black)]">
+          <div className="w-full max-w-[920px] overflow-hidden border border-[var(--color-charcoal-hairline)] bg-[var(--color-surface-black)]">
             <img
               src="/images/pundia.png"
               alt="Pundia website showing voice entry card, mobile cash ledger, and WhatsApp receipt preview"
-              width={1440}
-              height={900}
+              width={1024}
+              height={640}
               fetchPriority="high"
               className="w-full h-auto aspect-[16/10] object-cover object-top block"
             />
