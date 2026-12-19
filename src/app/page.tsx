@@ -15,15 +15,8 @@ export default function HomePage() {
       <SiteHeader />
 
       <main className="w-full flex-1">
-        {/* Layer 1: Full-Viewport 3D Dimensional Hero */}
-        <LayeredSection
-          index={1}
-          isFirst
-          surface="void"
-          className="w-full"
-        >
-          <ScrollHero />
-        </LayeredSection>
+        {/* Layer 1: Cinematic 2-Beat Sticky 3D Scroll Hero */}
+        <ScrollHero />
 
         {/* Layer 2: Selected Work */}
         <LayeredSection
