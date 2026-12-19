@@ -66,7 +66,7 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
                         alt={project.imageAlt}
                         width={1024}
                         height={640}
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover object-top grayscale transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0 group-focus-within:grayscale-0 group-hover:scale-[1.03]"
                       />
                     </div>
                   </div>
