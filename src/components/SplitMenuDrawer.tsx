@@ -51,7 +51,7 @@ export function SplitMenuDrawer({
       className="fixed inset-0 z-50 grid grid-cols-1 lg:grid-cols-2"
     >
       {/* Left dark editorial panel */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]">
+      <div className="drawer-dark-in relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]">
         <div className="absolute inset-0">
           <img
             src={preview.imageSrc}
@@ -107,7 +107,7 @@ export function SplitMenuDrawer({
       </div>
 
       {/* Right warm cream editorial panel */}
-      <div className="flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto">
+      <div className="drawer-light-in flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto">
         <div className="flex items-center justify-between gap-4">
           <span className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
             Pages

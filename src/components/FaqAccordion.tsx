@@ -23,16 +23,23 @@ export function FaqAccordion() {
               </span>
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--color-hairline-strong)] font-mono-meta text-[16px] text-[var(--color-brass)]"
+                className={`flex h-9 w-9 shrink-0 items-center justify-center border font-mono-meta text-[16px] text-[var(--color-brass)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isOpen
+                    ? 'border-[var(--color-brass)] rotate-180'
+                    : 'border-[var(--color-hairline-strong)] rotate-0'
+                }`}
               >
                 {isOpen ? '−' : '+'}
               </span>
             </button>
-            {isOpen ? (
-              <p className="max-w-[680px] pb-6 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--color-ash)]">
-                {item.answer}
-              </p>
-            ) : null}
+
+            <div className="accordion-panel" data-open={isOpen ? 'true' : 'false'}>
+              <div>
+                <p className="max-w-[680px] pb-6 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--color-ash)]">
+                  {item.answer}
+                </p>
+              </div>
+            </div>
           </div>
         );
       })}
