@@ -14,42 +14,54 @@ const SECTION_LABELS: Record<string, string> = {
   faq: '05 / FAQ',
 };
 
+const SECTION_IDS = Object.keys(SECTION_LABELS);
+
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
-    function handleScroll() {
-      setScrolled(window.scrollY > 36);
-    }
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    let rafId = 0;
 
-  useEffect(() => {
-    const ids = Object.keys(SECTION_LABELS);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    function computeState() {
+      const sy = window.scrollY;
+      setScrolled(sy > 36);
 
-    if (!elements.length) return;
+      // When near top of Hero, always show role + location (never a sticky lower section)
+      if (sy < window.innerHeight * 0.42) {
+        setActiveSection('');
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) {
-          setActiveSection(visible[0].target.id);
+      // Because LayeredSection uses sticky stacking, find the deepest section
+      // whose top edge has entered the upper reading band of the viewport.
+      const triggerY = window.innerHeight * 0.42;
+      let current = '';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          current = id;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 },
-    );
+      }
+      setActiveSection(current);
+    }
 
-    for (const el of elements) observer.observe(el);
-    return () => observer.disconnect();
+    function onScroll() {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(computeState);
+    }
+
+    computeState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   const centerText = activeSection
