@@ -34,53 +34,65 @@ export default async function CaseStudyPage({
 
   const project = PROJECTS[currentIdx];
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+  const domainLabel = project.liveUrl.replace(/^https?:\/\//, '');
 
   return (
     <div className="min-h-screen bg-[var(--color-void)] text-[var(--color-bone)] flex flex-col">
       <SiteHeader />
 
       <main className="w-full flex-1">
-        {/* Hero */}
-        <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24 space-y-10 editorial-guides">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/work" className="btn-outline">
-              All work
-            </Link>
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-brass"
-            >
-              {project.liveLabel}
-            </a>
-          </div>
+        {/* Compact Asymmetric Editorial Hero (image never exceeds 520px wide) */}
+        <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24 editorial-guides">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+                {project.index} / Case Study · {project.category} · {project.year}
+              </p>
+              <h1 className="font-display font-extrabold text-[clamp(3.2rem,7.2vw,6.2rem)] text-[var(--color-bone)]">
+                {project.name}
+                <span className="brass-dot">.</span>
+              </h1>
+              <p className="max-w-[640px] text-[19px] sm:text-[22px] leading-[1.45] text-[var(--color-bone)]/90">
+                {project.headline}
+              </p>
+              <p className="max-w-[600px] text-[16px] leading-[1.65] text-[var(--color-ash)]">
+                {project.summary}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-brass"
+                >
+                  {project.liveLabel}
+                </a>
+                <Link href="/work" className="btn-outline">
+                  All work
+                </Link>
+              </div>
+            </div>
 
-          <header className="max-w-[1040px] space-y-5">
-            <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-              {project.index} / Case Study · {project.category} · {project.year}
-            </p>
-            <h1 className="font-display font-extrabold text-[clamp(3.2rem,7.8vw,6.8rem)] text-[var(--color-bone)]">
-              {project.name}
-              <span className="brass-dot">.</span>
-            </h1>
-            <p className="max-w-[740px] text-[20px] sm:text-[24px] leading-[1.4] text-[var(--color-bone)]/90">
-              {project.headline}
-            </p>
-            <p className="max-w-[680px] text-[16px] sm:text-[17px] leading-[1.65] text-[var(--color-ash)]">
-              {project.summary}
-            </p>
-          </header>
-
-          <div className="overflow-hidden border border-[var(--color-hairline-strong)] bg-[var(--color-surface)]">
-            <img
-              src={project.imageSrc}
-              alt={project.imageAlt}
-              width={1024}
-              height={640}
-              fetchPriority="high"
-              className="w-full h-auto aspect-[16/9] object-cover object-top block"
-            />
+            <div className="lg:col-span-5">
+              <div className="max-w-[520px] lg:ml-auto border border-[var(--color-hairline-strong)] bg-[var(--color-surface)]">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] bg-[var(--color-void)] px-3.5 py-2 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[var(--color-ash)]">
+                  <span className="text-[var(--color-brass)]">Live snapshot</span>
+                  <span>{domainLabel}</span>
+                </div>
+                <div className="p-3">
+                  <div className="overflow-hidden border border-[var(--color-hairline)] aspect-[16/10] bg-[var(--color-void)]">
+                    <img
+                      src={project.imageSrc}
+                      alt={project.imageAlt}
+                      width={1024}
+                      height={640}
+                      fetchPriority="high"
+                      className="w-full h-full object-cover object-top block"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

@@ -16,7 +16,7 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
       : projects.filter((project) => project.filterGroup === selected);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       <div className="flex flex-wrap items-center gap-2 border-b border-[var(--color-hairline)] pb-6">
         {FILTERS.map((filter) => {
           const isActive = selected === filter;
@@ -41,69 +41,81 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
         </span>
       </div>
 
-      <div className="space-y-10">
-        {visible.map((project) => (
-          <article
-            key={project.slug}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 border-b border-[var(--color-hairline)] pb-12 items-center"
-          >
-            <div className="lg:col-span-6">
-              <Link
-                href={project.caseStudyPath}
-                className="group block overflow-hidden border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] hover:border-[var(--color-brass)] transition-colors"
-              >
-                <img
-                  src={project.imageSrc}
-                  alt={project.imageAlt}
-                  width={1024}
-                  height={640}
-                  className="h-auto w-full aspect-[16/10] object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-6 space-y-5">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                {project.index} / {project.category} · {project.year}
-              </p>
-              <h2 className="font-display font-bold text-[clamp(2.8rem,5vw,4.5rem)] text-[var(--color-bone)]">
-                {project.name}
-                <span className="brass-dot">.</span>
-              </h2>
-              <p className="text-[17px] leading-[1.6] text-[var(--color-bone)]/90">
-                {project.headline}
-              </p>
-              <p className="text-[15px] leading-[1.65] text-[var(--color-ash)]">
-                {project.summary}
-              </p>
-
-              <div className="flex flex-wrap gap-2 pt-1">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="border border-[var(--color-hairline-strong)] px-3 py-1 font-mono-meta text-[11px] uppercase tracking-[0.08em] text-[var(--color-ash)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-3">
-                <Link href={project.caseStudyPath} className="btn-brass">
-                  Read case study
-                </Link>
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline"
+      <div className="divide-y divide-[var(--color-hairline)]">
+        {visible.map((project) => {
+          const domainLabel = project.liveUrl.replace(/^https?:\/\//, '');
+          return (
+            <article
+              key={project.slug}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-10 sm:py-12 items-center"
+            >
+              {/* Compact framed thumbnail — max 460px wide so screenshots stay crisp & tasteful */}
+              <div className="lg:col-span-5">
+                <Link
+                  href={project.caseStudyPath}
+                  className="group block max-w-[460px] border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] hover:border-[var(--color-brass)] transition-colors"
                 >
-                  {project.liveLabel}
-                </a>
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] bg-[var(--color-void)] px-3.5 py-2 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[var(--color-ash)]">
+                    <span className="text-[var(--color-brass)]">{project.index}</span>
+                    <span>{domainLabel}</span>
+                  </div>
+                  <div className="p-3 bg-[var(--color-surface)]">
+                    <div className="overflow-hidden border border-[var(--color-hairline)] aspect-[16/10] bg-[var(--color-void)]">
+                      <img
+                        src={project.imageSrc}
+                        alt={project.imageAlt}
+                        width={1024}
+                        height={640}
+                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+                </Link>
               </div>
-            </div>
-          </article>
-        ))}
+
+              <div className="lg:col-span-7 space-y-4">
+                <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+                  {project.category} · {project.year}
+                </p>
+                <h2 className="font-display font-bold text-[clamp(2.6rem,4.6vw,4.1rem)] text-[var(--color-bone)]">
+                  {project.name}
+                  <span className="brass-dot">.</span>
+                </h2>
+                <p className="text-[17px] leading-[1.55] text-[var(--color-bone)]/90">
+                  {project.headline}
+                </p>
+                <p className="max-w-[600px] text-[15px] leading-[1.65] text-[var(--color-ash)]">
+                  {project.summary}
+                </p>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {project.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="border border-[var(--color-hairline-strong)] px-2.5 py-1 font-mono-meta text-[11px] uppercase tracking-[0.06em] text-[var(--color-ash)]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link href={project.caseStudyPath} className="btn-brass">
+                    Read case study
+                  </Link>
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-outline"
+                  >
+                    {project.liveLabel}
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );
