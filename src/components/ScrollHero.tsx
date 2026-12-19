@@ -32,8 +32,7 @@ export function ScrollHero() {
   const metaPhase2Ref = useRef<HTMLSpanElement | null>(null);
 
   const phase1TitleRef = useRef<HTMLDivElement | null>(null);
-  const sharedGroupRef = useRef<HTMLDivElement | null>(null);
-  const sharedDescRef = useRef<HTMLParagraphElement | null>(null);
+  const stageInnerRef = useRef<HTMLDivElement | null>(null);
   const phase2HeadlineRef = useRef<HTMLParagraphElement | null>(null);
   const sharedButtonsRef = useRef<HTMLDivElement | null>(null);
   const projectStripRef = useRef<HTMLDivElement | null>(null);
@@ -137,51 +136,63 @@ export function ScrollHero() {
         metaPhase2Ref.current.style.transform = `translate3d(0, ${((1 - metaSwap) * 8).toFixed(2)}px, 0)`;
       }
 
-      // 3) Phase 1 monumental centered headline — disappears 100% cleanly (zero ghosting)
-      if (phase1TitleRef.current) {
-        const y = p1Out * -52;
-        const rx = p1Out * 10 - smoothY * 1.1 * hoverStrength;
-        const ry = smoothX * 1.4 * hoverStrength;
-        const scale = 1 - p1Out * 0.07;
-        const op = clamp(1 - p1Out * 1.25, 0, 1);
-        phase1TitleRef.current.style.transform = `perspective(1400px) translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        phase1TitleRef.current.style.opacity = op.toFixed(3);
-        phase1TitleRef.current.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
-      }
+      // 3) Exact pixel-locked vertical composition (ZERO dead gaps, ZERO overlaps on mobile or desktop!)
+      const inner = stageInnerRef.current;
+      const p1El = phase1TitleRef.current;
+      const p2El = phase2HeadlineRef.current;
+      const btnEl = sharedButtonsRef.current;
+      const stripEl = projectStripRef.current;
 
-      // 4) Phase 1 centered description fades out cleanly as Phase 2 bold headline (exact same copy!) settles in on the left
-      if (sharedDescRef.current) {
-        const op = clamp(1 - p1Out * 1.25, 0, 1);
-        const y = p1Out * -22;
-        sharedDescRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        sharedDescRef.current.style.opacity = op.toFixed(3);
-        sharedDescRef.current.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
-      }
+      if (inner && p1El && p2El && btnEl && stripEl) {
+        const innerW = inner.clientWidth;
+        const innerH = inner.clientHeight;
+        const btnH = btnEl.offsetHeight;
+        const btnW = btnEl.offsetWidth;
+        const p1H = p1El.offsetHeight;
+        const p2H = p2El.offsetHeight;
+        const stripH = stripEl.offsetHeight;
 
-      // 5) Shared 2 CTA buttons glide smoothly via pure GPU translate3d (ZERO overlap, exact layout!)
-      if (sharedButtonsRef.current && sharedGroupRef.current) {
-        const containerW = sharedGroupRef.current.clientWidth;
-        const btnW = sharedButtonsRef.current.offsetWidth;
-        const startX = Math.max(0, (containerW - btnW) * 0.5);
-        const x = isMobile ? startX * (1 - converge) : startX * (1 - converge);
-        const y = (1 - converge) * (isMobile ? 22 : 24);
-        sharedButtonsRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      }
+        const btnGap = isMobile ? 24 : 28;
+        const stripGap = isMobile ? 28 : 36;
 
-      // 6) Phase 2 headline (same business copy, crisp real typography — NO CSS scale distortion!)
-      if (phase2HeadlineRef.current) {
-        const y = (1 - p2In) * 32;
-        phase2HeadlineRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        phase2HeadlineRef.current.style.opacity = p2In.toFixed(3);
-        phase2HeadlineRef.current.style.visibility = p2In <= 0.01 ? 'hidden' : 'visible';
-      }
+        // Phase 1: centered group (title + desc + 24/28px + buttons)
+        const p1TotalH = p1H + btnGap + btnH;
+        const p1Top = Math.max(12, (innerH - p1TotalH) * 0.46);
+        const p1BtnY = p1Top + p1H + btnGap;
+        const p1BtnX = Math.max(0, (innerW - btnW) * 0.5);
 
-      // 7) 3-project quick-jump strip rises smoothly below the buttons
-      if (projectStripRef.current) {
-        const y = (1 - stripIn) * 28;
-        projectStripRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        projectStripRef.current.style.opacity = stripIn.toFixed(3);
-        projectStripRef.current.style.pointerEvents = stripIn > 0.35 ? 'auto' : 'none';
+        // Phase 2: left-aligned stack (headline + 24/28px + buttons + 28/36px + strip)
+        const p2TotalH = p2H + btnGap + btnH + stripGap + stripH;
+        const p2Top = Math.max(12, (innerH - p2TotalH) * 0.48);
+        const p2BtnY = p2Top + p2H + btnGap;
+        const p2StripY = p2BtnY + btnH + stripGap;
+
+        // Phase 1 block (title + desc) — vanishes 100% cleanly before Phase 2 settles
+        const p1Y = p1Top - p1Out * 44;
+        const p1Rx = p1Out * 8 - smoothY * 1.1 * hoverStrength;
+        const p1Ry = smoothX * 1.4 * hoverStrength;
+        const p1Scale = 1 - p1Out * 0.06;
+        const p1Op = clamp(1 - p1Out * 1.25, 0, 1);
+        p1El.style.transform = `perspective(1400px) translate3d(0, ${p1Y.toFixed(2)}px, 0) rotateX(${p1Rx.toFixed(2)}deg) rotateY(${p1Ry.toFixed(2)}deg) scale(${p1Scale.toFixed(4)})`;
+        p1El.style.opacity = p1Op.toFixed(3);
+        p1El.style.visibility = p1Op <= 0.01 ? 'hidden' : 'visible';
+
+        // Phase 2 headline (crisp real typography, zero CSS scale distortion)
+        const p2Y = p2Top + (1 - p2In) * 26;
+        p2El.style.transform = `translate3d(0, ${p2Y.toFixed(2)}px, 0)`;
+        p2El.style.opacity = p2In.toFixed(3);
+        p2El.style.visibility = p2In <= 0.01 ? 'hidden' : 'visible';
+
+        // Shared 2 CTA buttons glide smoothly from exact Phase 1 slot -> exact Phase 2 slot
+        const btnX = p1BtnX * (1 - converge);
+        const btnY = p1BtnY + (p2BtnY - p1BtnY) * converge;
+        btnEl.style.transform = `translate3d(${btnX.toFixed(2)}px, ${btnY.toFixed(2)}px, 0)`;
+
+        // 3-project strip sits locked at exact stripGap below buttons
+        const stripY = p2StripY + (1 - stripIn) * 24;
+        stripEl.style.transform = `translate3d(0, ${stripY.toFixed(2)}px, 0)`;
+        stripEl.style.opacity = stripIn.toFixed(3);
+        stripEl.style.pointerEvents = stripIn > 0.35 ? 'auto' : 'none';
       }
 
       // 8) 3 Upright Glass Planes with NON-CROSSING Z-strata (eliminates z-fighting & popping completely!)
@@ -384,74 +395,61 @@ export function ScrollHero() {
             </p>
           </div>
 
-          {/* Center Interactive Stage — clean, layout-honest spacing (ZERO overlapping transforms!) */}
-          <div
-            ref={sharedGroupRef}
-            className="relative z-10 my-auto flex w-full flex-col justify-center gap-8 sm:gap-10 py-6"
-          >
-            {/* Headline slot: Phase 1 centered OR Phase 2 left (never collide!) */}
-            <div className="relative w-full">
-              {/* Phase 1 Headline (centered) */}
-              <div
-                ref={phase1TitleRef}
-                className="pointer-events-none text-center will-change-transform"
+          {/* Center Interactive Stage — mathematically locked vertical spacing on ALL screens */}
+          <div ref={stageInnerRef} className="relative z-10 flex-1 w-full">
+            {/* Phase 1 Block (centered headline + short description) */}
+            <div
+              ref={phase1TitleRef}
+              className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-5 sm:gap-6 text-center will-change-transform"
+            >
+              <h1
+                className="font-display font-extrabold text-[var(--color-bone)] tracking-[-0.03em]"
+                style={{ fontSize: 'clamp(3.15rem, 10.4vw, 8.8rem)', lineHeight: 0.86 }}
               >
-                <h1
-                  className="font-display font-extrabold text-[var(--color-bone)] tracking-[-0.03em]"
-                  style={{ fontSize: 'clamp(3.2rem, 10.6vw, 9rem)', lineHeight: 0.86 }}
-                >
-                  <span className="block hero-curtain-1">
-                    Real problems
-                    <span className="brass-dot">.</span>
-                  </span>
-                  <span className="block hero-curtain-2">
-                    Shipped fast
-                    <span className="brass-dot">.</span>
-                  </span>
-                </h1>
-              </div>
-
-              {/* Phase 2 Headline (exact business description promoted to clean left-aligned heading!) */}
-              <p
-                ref={phase2HeadlineRef}
-                style={{ opacity: 0, visibility: 'hidden' }}
-                className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[600px] text-[clamp(1.65rem,3.1vw,2.6rem)] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--color-bone)] text-left will-change-[opacity,transform]"
-              >
+                <span className="block hero-curtain-1">
+                  Real problems
+                  <span className="brass-dot">.</span>
+                </span>
+                <span className="block hero-curtain-2">
+                  Shipped fast
+                  <span className="brass-dot">.</span>
+                </span>
+              </h1>
+              <p className="max-w-[500px] text-[15px] sm:text-[17px] leading-[1.6] text-[var(--color-ash)]">
                 I help businesses remove daily bottlenecks and turn ideas into practical products
-                real customers actually enjoy using
-                <span className="brass-dot">.</span>
+                real customers actually enjoy using.
               </p>
             </div>
 
-            {/* Phase 1 centered short description (disappears smoothly with Phase 1 headline) */}
+            {/* Phase 2 Headline (same business copy promoted to bold left-aligned heading) */}
             <p
-              ref={sharedDescRef}
-              className="pointer-events-none mx-auto max-w-[520px] text-center text-[15px] sm:text-[17px] leading-[1.6] text-[var(--color-ash)] will-change-[opacity,transform]"
+              ref={phase2HeadlineRef}
+              style={{ opacity: 0, visibility: 'hidden' }}
+              className="pointer-events-none absolute left-0 top-0 max-w-[560px] text-[clamp(1.5rem,2.9vw,2.4rem)] font-semibold leading-[1.24] tracking-[-0.02em] text-[var(--color-bone)] text-left will-change-[opacity,transform]"
             >
               I help businesses remove daily bottlenecks and turn ideas into practical products real
-              customers actually enjoy using.
+              customers actually enjoy using
+              <span className="brass-dot">.</span>
             </p>
 
-            {/* Shared 2 CTA buttons — glide cleanly from centered to left-aligned */}
-            <div className="relative w-full">
-              <div
-                ref={sharedButtonsRef}
-                className="inline-flex flex-wrap items-center gap-3 will-change-transform"
-              >
-                <a href="#work" className="btn-brass">
-                  Explore live work
-                </a>
-                <Link href="/start" className="btn-outline">
-                  Start a brief
-                </Link>
-              </div>
+            {/* Shared 2 CTA buttons — exact measured position in BOTH phases */}
+            <div
+              ref={sharedButtonsRef}
+              className="absolute left-0 top-0 z-20 inline-flex flex-wrap items-center gap-3 will-change-transform"
+            >
+              <a href="#work" className="btn-brass">
+                Explore live work
+              </a>
+              <Link href="/start" className="btn-outline">
+                Start a brief
+              </Link>
             </div>
 
-            {/* Phase 2 3-Project Quick-Jump Strip — cleanly spaced below buttons */}
+            {/* Phase 2 3-Project Quick-Jump Strip — exact 28/36px below buttons */}
             <div
               ref={projectStripRef}
               style={{ opacity: 0, pointerEvents: 'none' }}
-              className="w-full max-w-full lg:max-w-[56%] pt-2 sm:pt-4 will-change-[opacity,transform]"
+              className="absolute left-0 top-0 w-full max-w-full lg:max-w-[56%] will-change-[opacity,transform]"
             >
               <div className="grid grid-cols-3 border-y border-[var(--color-hairline-strong)] divide-x divide-[var(--color-hairline-strong)] bg-[var(--color-void)]/60 backdrop-blur-[2px]">
                 {PROJECTS.map((project) => (
