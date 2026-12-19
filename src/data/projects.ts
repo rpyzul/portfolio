@@ -36,10 +36,9 @@ export const PROJECTS: PortfolioProject[] = [
   {
     index: '01',
     slug: 'pundia',
-    featured: true,
     name: 'Pundia',
     tagline:
-      'Flagship offline-first Android fintech & voice-assisted POS built for small shop owners (UMKM).',
+      'Offline-first Android fintech & voice-assisted POS built for small shop owners (UMKM).',
     summary:
       'Full-featured React 19 + Capacitor 9 Android app with 4 custom Java plugins, WhatsApp-style PundiAssist voice capture, verified Google Drive OAuth backup, 143 automated tests across 20 suites, and an interactive 5-engine conversion website.',
     liveUrl: 'https://pundia.my.id',
@@ -50,12 +49,6 @@ export const PROJECTS: PortfolioProject[] = [
       '4 Native Android Plugins',
       'Voice PundiAssist',
       'Google Drive OAuth',
-    ],
-    flagshipMetrics: [
-      { value: '143/143', label: 'Vitest Gates (20 Suites)' },
-      { value: '4 Java', label: 'Custom Android Plugins' },
-      { value: '4 Presets', label: '1-Min UMKM Onboarding' },
-      { value: '5 Engines', label: 'Interactive Web Sandbox' },
     ],
     highlights: [
       'Built PundiAssist (custom VoiceInputPlugin.java + Android SpeechRecognizer) modeled on WhatsApp press-and-hold voice notes with slide-to-cancel, slide-to-lock, and 1-tap review for fast stock sales and expense capture.',
