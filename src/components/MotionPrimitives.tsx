@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px -36px 0px') {
+function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
   const ref = useRef<T | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -18,7 +18,7 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px -36px 0px') 
     }
 
     const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
+    if (rect.top < window.innerHeight * 1.02) {
       setVisible(true);
       return;
     }
