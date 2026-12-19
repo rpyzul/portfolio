@@ -24,20 +24,18 @@ const BUSINESS_LABELS: Record<string, string> = {
 
 export function ScrollHero() {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const recedeRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
 
   const metaPhase1Ref = useRef<HTMLSpanElement | null>(null);
   const metaPhase2Ref = useRef<HTMLSpanElement | null>(null);
 
-  const phase1TitleRef = useRef<HTMLDivElement | null>(null);
   const stageInnerRef = useRef<HTMLDivElement | null>(null);
+  const phase1TitleRef = useRef<HTMLDivElement | null>(null);
   const phase2HeadlineRef = useRef<HTMLParagraphElement | null>(null);
   const sharedButtonsRef = useRef<HTMLDivElement | null>(null);
   const projectStripRef = useRef<HTMLDivElement | null>(null);
 
-  const sculptureGroupRef = useRef<HTMLDivElement | null>(null);
   const planeBackRef = useRef<HTMLDivElement | null>(null);
   const planeMidRef = useRef<HTMLDivElement | null>(null);
   const planeFrontRef = useRef<HTMLDivElement | null>(null);
@@ -48,6 +46,18 @@ export function ScrollHero() {
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
+
+    // Cached layout metrics (read ONLY on mount, resize, font load — ZERO layout reads in rAF!)
+    const layout = {
+      isMobile: window.innerWidth < 1024,
+      innerW: 0,
+      innerH: 0,
+      p1H: 0,
+      p2H: 0,
+      btnW: 0,
+      btnH: 0,
+      stripH: 0,
+    };
 
     let pointerX = 0;
     let pointerY = 0;
@@ -60,16 +70,32 @@ export function ScrollHero() {
     let smoothExit = 0;
     let rafId = 0;
 
-    function measureTargets() {
+    function measureLayout() {
+      layout.isMobile = window.innerWidth < 1024;
+      const inner = stageInnerRef.current;
+      const p1El = phase1TitleRef.current;
+      const p2El = phase2HeadlineRef.current;
+      const btnEl = sharedButtonsRef.current;
+      const stripEl = projectStripRef.current;
+
+      if (!inner || !p1El || !p2El || !btnEl || !stripEl) return;
+      layout.innerW = inner.clientWidth;
+      layout.innerH = inner.clientHeight;
+      layout.p1H = p1El.offsetHeight;
+      layout.p2H = p2El.offsetHeight;
+      layout.btnW = btnEl.offsetWidth;
+      layout.btnH = btnEl.offsetHeight;
+      layout.stripH = stripEl.offsetHeight;
+    }
+
+    function measureScroll() {
       const track = trackRef.current;
       if (!track) return;
       const vh = window.innerHeight || 1;
       const rect = track.getBoundingClientRect();
 
-      // Phase 1 -> Phase 2 smoothly spans the first 100vh of scrolling
       targetMorph = clamp(-rect.top / vh, 0, 1);
 
-      // Exit overlap is driven directly by #work gliding up over the pinned Hero
       const next = track.nextElementSibling as HTMLElement | null;
       if (next) {
         const nextTop = next.getBoundingClientRect().top;
@@ -79,8 +105,9 @@ export function ScrollHero() {
       }
     }
 
-    function onScroll() {
-      measureTargets();
+    function onResize() {
+      measureLayout();
+      measureScroll();
     }
 
     function onMove(event: PointerEvent) {
@@ -90,17 +117,16 @@ export function ScrollHero() {
     }
 
     function tick() {
-      // Smooth exponential damping eliminates ALL mouse-wheel stepping & jitter
-      const scrollLerp = 0.1;
-      smoothMorph += (targetMorph - smoothMorph) * scrollLerp;
-      smoothExit += (targetExit - smoothExit) * scrollLerp;
-      smoothX += (pointerX - smoothX) * 0.06;
-      smoothY += (pointerY - smoothY) * 0.06;
+      // Smooth exponential damping (frame-rate friendly, zero stepping)
+      smoothMorph += (targetMorph - smoothMorph) * 0.11;
+      smoothExit += (targetExit - smoothExit) * 0.11;
+      smoothX += (pointerX - smoothX) * 0.07;
+      smoothY += (pointerY - smoothY) * 0.07;
 
       if (Math.abs(targetMorph - smoothMorph) < 0.0004) smoothMorph = targetMorph;
       if (Math.abs(targetExit - smoothExit) < 0.0004) smoothExit = targetExit;
 
-      const isMobile = window.innerWidth < 1024;
+      const { isMobile, innerW, innerH, p1H, p2H, btnW, btnH, stripH } = layout;
       const p = smoothMorph;
       const ex = smoothExit;
 
@@ -108,13 +134,13 @@ export function ScrollHero() {
       const converge = easeInOutCubic(clamp(p / 0.78, 0, 1));
       const p2In = easeOutCubic(clamp((p - 0.34) / 0.36, 0, 1));
       const stripIn = easeOutCubic(clamp((p - 0.5) / 0.34, 0, 1));
-      const plateTextIn = easeOutCubic(clamp((p - 0.48) / 0.36, 0, 1));
+      const plateTextIn = easeOutCubic(clamp((p - 0.52) / 0.34, 0, 1));
       const metaSwap = easeInOutCubic(clamp((p - 0.22) / 0.38, 0, 1));
       const spread = easeInOutCubic(ex);
 
-      const hoverStrength = 0.22 + converge * 0.78;
+      const hoverStrength = 0.2 + converge * 0.8;
 
-      // 1) Pinned Hero recede + dimming veil as #work glides UP over it
+      // 1) Pinned Hero recede + dim veil as #work glides UP over it
       if (recedeRef.current) {
         const scale = 1 - ex * 0.05;
         const y = ex * -28;
@@ -126,121 +152,108 @@ export function ScrollHero() {
 
       // 2) Top-left meta swap
       if (metaPhase1Ref.current) {
-        const op = clamp(1 - metaSwap * 1.4, 0, 1);
-        metaPhase1Ref.current.style.opacity = op.toFixed(3);
+        metaPhase1Ref.current.style.opacity = clamp(1 - metaSwap * 1.4, 0, 1).toFixed(3);
         metaPhase1Ref.current.style.transform = `translate3d(0, ${(metaSwap * -8).toFixed(2)}px, 0)`;
       }
       if (metaPhase2Ref.current) {
-        const op = clamp((metaSwap - 0.2) * 1.35, 0, 1);
-        metaPhase2Ref.current.style.opacity = op.toFixed(3);
+        metaPhase2Ref.current.style.opacity = clamp((metaSwap - 0.2) * 1.35, 0, 1).toFixed(3);
         metaPhase2Ref.current.style.transform = `translate3d(0, ${((1 - metaSwap) * 8).toFixed(2)}px, 0)`;
       }
 
-      // 3) Exact pixel-locked vertical composition (ZERO dead gaps, ZERO overlaps on mobile or desktop!)
-      const inner = stageInnerRef.current;
+      // 3) Locked pixel vertical spacing using cached layout metrics (ZERO reflow inside rAF!)
       const p1El = phase1TitleRef.current;
       const p2El = phase2HeadlineRef.current;
       const btnEl = sharedButtonsRef.current;
       const stripEl = projectStripRef.current;
 
-      if (inner && p1El && p2El && btnEl && stripEl) {
-        const innerW = inner.clientWidth;
-        const innerH = inner.clientHeight;
-        const btnH = btnEl.offsetHeight;
-        const btnW = btnEl.offsetWidth;
-        const p1H = p1El.offsetHeight;
-        const p2H = p2El.offsetHeight;
-        const stripH = stripEl.offsetHeight;
-
+      if (p1El && p2El && btnEl && stripEl && innerW > 0) {
         const btnGap = isMobile ? 24 : 28;
         const stripGap = isMobile ? 28 : 36;
 
-        // Phase 1: centered group (title + desc + 24/28px + buttons)
         const p1TotalH = p1H + btnGap + btnH;
         const p1Top = Math.max(12, (innerH - p1TotalH) * 0.46);
         const p1BtnY = p1Top + p1H + btnGap;
         const p1BtnX = Math.max(0, (innerW - btnW) * 0.5);
 
-        // Phase 2: left-aligned stack (headline + 24/28px + buttons + 28/36px + strip)
         const p2TotalH = p2H + btnGap + btnH + stripGap + stripH;
         const p2Top = Math.max(12, (innerH - p2TotalH) * 0.48);
         const p2BtnY = p2Top + p2H + btnGap;
         const p2StripY = p2BtnY + btnH + stripGap;
 
-        // Phase 1 block (title + desc) — vanishes 100% cleanly before Phase 2 settles
-        const p1Y = p1Top - p1Out * 44;
-        const p1Rx = p1Out * 8 - smoothY * 1.1 * hoverStrength;
-        const p1Ry = smoothX * 1.4 * hoverStrength;
-        const p1Scale = 1 - p1Out * 0.06;
+        const p1Y = p1Top - p1Out * 42;
+        const p1Scale = 1 - p1Out * 0.055;
         const p1Op = clamp(1 - p1Out * 1.25, 0, 1);
-        p1El.style.transform = `perspective(1400px) translate3d(0, ${p1Y.toFixed(2)}px, 0) rotateX(${p1Rx.toFixed(2)}deg) rotateY(${p1Ry.toFixed(2)}deg) scale(${p1Scale.toFixed(4)})`;
+        p1El.style.transform = `translate3d(0, ${p1Y.toFixed(2)}px, 0) scale(${p1Scale.toFixed(4)})`;
         p1El.style.opacity = p1Op.toFixed(3);
         p1El.style.visibility = p1Op <= 0.01 ? 'hidden' : 'visible';
 
-        // Phase 2 headline (crisp real typography, zero CSS scale distortion)
-        const p2Y = p2Top + (1 - p2In) * 26;
+        const p2Y = p2Top + (1 - p2In) * 24;
         p2El.style.transform = `translate3d(0, ${p2Y.toFixed(2)}px, 0)`;
         p2El.style.opacity = p2In.toFixed(3);
         p2El.style.visibility = p2In <= 0.01 ? 'hidden' : 'visible';
 
-        // Shared 2 CTA buttons glide smoothly from exact Phase 1 slot -> exact Phase 2 slot
         const btnX = p1BtnX * (1 - converge);
         const btnY = p1BtnY + (p2BtnY - p1BtnY) * converge;
         btnEl.style.transform = `translate3d(${btnX.toFixed(2)}px, ${btnY.toFixed(2)}px, 0)`;
 
-        // 3-project strip sits locked at exact stripGap below buttons
-        const stripY = p2StripY + (1 - stripIn) * 24;
+        const stripY = p2StripY + (1 - stripIn) * 22;
         stripEl.style.transform = `translate3d(0, ${stripY.toFixed(2)}px, 0)`;
         stripEl.style.opacity = stripIn.toFixed(3);
         stripEl.style.pointerEvents = stripIn > 0.35 ? 'auto' : 'none';
       }
 
-      // 8) 3 Upright Glass Planes with NON-CROSSING Z-strata (eliminates z-fighting & popping completely!)
-      //    Back:  ALWAYS behind  (-96px -> -56px -> -132px)
-      //    Mid:   ALWAYS middle  (  0px ->   0px ->    0px)
-      //    Front: ALWAYS front   (+42px -> +56px -> +132px)
-      if (sculptureGroupRef.current) {
-        const groupRx = converge * 8 - smoothY * 8 * hoverStrength - spread * 7;
-        const groupRy = converge * -12 + smoothX * 11 * hoverStrength + spread * 12;
-        const groupOpacity = isMobile
-          ? 0.24 + converge * 0.16 - spread * 0.14
-          : 0.44 + converge * 0.56 - spread * 0.12;
-        const shiftPxX = isMobile ? 0 : (1 - converge) * -190 + spread * 16;
-        const shiftPxY = isMobile ? (1 - converge) * -16 - spread * 18 : -spread * 18;
-        sculptureGroupRef.current.style.transform = `translate3d(${shiftPxX.toFixed(2)}px, ${shiftPxY.toFixed(2)}px, 0) perspective(1400px) rotateX(${groupRx.toFixed(2)}deg) rotateY(${groupRy.toFixed(2)}deg)`;
-        sculptureGroupRef.current.style.opacity = clamp(groupOpacity, 0.12, 1).toFixed(3);
-      }
+      // 4) Pure 2.5D GPU glass planes — ZERO preserve-3d flattening bug, ZERO z-fighting!
+      //    Each plane keeps its own permanent HTML z-order (Back -> Mid -> Front) and opacity.
+      //    Phase 1: upright abstract grid scatter
+      //    Phase 2: cleanly aligned layered sculpture on right (slight cohesive 3D tilt)
+      //    Exit: smoothly glides & expands apart all the way until #work covers Hero
+      const groupShiftX = isMobile ? 0 : (1 - converge) * -170 + spread * 14;
+      const groupShiftY = isMobile ? (1 - converge) * -12 - spread * 16 : -spread * 16;
+      const tiltX = converge * 7 - smoothY * 7 * hoverStrength - spread * 6;
+      const tiltY = converge * -11 + smoothX * 10 * hoverStrength + spread * 10;
 
       if (planeBackRef.current) {
-        const x = (1 - converge) * (isMobile ? -68 : -210) - spread * (isMobile ? 28 : 54);
-        const y = (1 - converge) * (isMobile ? -56 : -68) - spread * (isMobile ? 22 : 38);
-        const z = -96 + converge * 40 - spread * 76;
-        planeBackRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px)`;
+        const bx = groupShiftX + (1 - converge) * (isMobile ? -62 : -200) - spread * (isMobile ? 28 : 56);
+        const by = groupShiftY + (1 - converge) * (isMobile ? -52 : -62) - spread * (isMobile ? 20 : 34);
+        const px = smoothX * -6 * hoverStrength;
+        const py = smoothY * -5 * hoverStrength;
+        const sc = 0.94 + converge * 0.04 + spread * 0.08;
+        const op = isMobile ? 0.24 + converge * 0.16 - spread * 0.14 : 0.42 + converge * 0.44 - spread * 0.18;
+        planeBackRef.current.style.transform = `translate3d(${(bx + px).toFixed(2)}px, ${(by + py).toFixed(2)}px, 0) perspective(1100px) rotateX(${(tiltX * 0.7).toFixed(2)}deg) rotateY(${(tiltY * 0.7).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        planeBackRef.current.style.opacity = clamp(op, 0.1, 0.9).toFixed(3);
       }
 
       if (planeMidRef.current) {
-        const x = (1 - converge) * (isMobile ? 64 : 62) + spread * (isMobile ? 12 : 18);
-        const y = (1 - converge) * (isMobile ? 54 : 66) - spread * (isMobile ? 6 : 10);
-        const z = 0;
-        planeMidRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px)`;
+        const mx = groupShiftX + (1 - converge) * (isMobile ? 58 : 58) + spread * (isMobile ? 10 : 14);
+        const my = groupShiftY + (1 - converge) * (isMobile ? 48 : 60) - spread * (isMobile ? 6 : 8);
+        const px = smoothX * 2 * hoverStrength;
+        const py = smoothY * 2 * hoverStrength;
+        const sc = 0.97 + converge * 0.03 + spread * 0.05;
+        const op = isMobile ? 0.26 + converge * 0.18 - spread * 0.14 : 0.46 + converge * 0.48 - spread * 0.16;
+        planeMidRef.current.style.transform = `translate3d(${(mx + px).toFixed(2)}px, ${(my + py).toFixed(2)}px, 0) perspective(1100px) rotateX(${(tiltX * 0.9).toFixed(2)}deg) rotateY(${(tiltY * 0.9).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        planeMidRef.current.style.opacity = clamp(op, 0.12, 0.96).toFixed(3);
       }
 
       if (planeFrontRef.current) {
-        const x = (1 - converge) * (isMobile ? -54 : -340) + spread * (isMobile ? 30 : 58);
-        const y = (1 - converge) * (isMobile ? 74 : 44) + spread * (isMobile ? 24 : 36);
-        const z = 42 + converge * 14 + spread * 76;
-        planeFrontRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px)`;
+        const fx = groupShiftX + (1 - converge) * (isMobile ? -48 : -310) + spread * (isMobile ? 28 : 58);
+        const fy = groupShiftY + (1 - converge) * (isMobile ? 68 : 42) + spread * (isMobile ? 22 : 34);
+        const px = smoothX * 9 * hoverStrength;
+        const py = smoothY * 7 * hoverStrength;
+        const sc = 0.98 + converge * 0.04 + spread * 0.08;
+        const op = isMobile ? 0.28 + converge * 0.2 - spread * 0.14 : 0.48 + converge * 0.52 - spread * 0.12;
+        planeFrontRef.current.style.transform = `translate3d(${(fx + px).toFixed(2)}px, ${(fy + py).toFixed(2)}px, 0) perspective(1100px) rotateX(${(tiltX * 1.1).toFixed(2)}deg) rotateY(${(tiltY * 1.1).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        planeFrontRef.current.style.opacity = clamp(op, 0.14, 1).toFixed(3);
       }
 
-      // Plate text strictly hidden (opacity: 0) in Phase 1
+      // Plate text strictly hidden in Phase 1
       if (planeTextRef.current) {
         planeTextRef.current.style.opacity = plateTextIn.toFixed(3);
       }
 
       if (ringsRef.current) {
-        const rot = p * 22 + spread * 20 + smoothX * 3.5 * hoverStrength;
-        const scale = 0.94 + converge * 0.06 + spread * 0.12;
-        ringsRef.current.style.transform = `translate3d(${(smoothX * -8 * hoverStrength).toFixed(2)}px, ${(p * -12 - spread * 24).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        const rot = p * 20 + spread * 18 + smoothX * 3 * hoverStrength;
+        const sc = 0.94 + converge * 0.06 + spread * 0.12;
+        ringsRef.current.style.transform = `translate3d(${(smoothX * -8 * hoverStrength).toFixed(2)}px, ${(p * -10 - spread * 22).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       }
 
       if (cueRef.current) {
@@ -250,15 +263,17 @@ export function ScrollHero() {
       rafId = window.requestAnimationFrame(tick);
     }
 
-    measureTargets();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measureTargets, { passive: true });
+    measureLayout();
+    measureScroll();
+    document.fonts?.ready.then(measureLayout);
+    window.addEventListener('scroll', measureScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', measureTargets);
+      window.removeEventListener('scroll', measureScroll);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onMove);
       window.cancelAnimationFrame(rafId);
     };
@@ -266,7 +281,7 @@ export function ScrollHero() {
 
   return (
     /* h-[300vh] -mb-[100vh]:
-       0..100vh  = smooth Phase 1 -> Phase 2 morph
+       0..100vh   = silky Phase 1 -> Phase 2 morph
        100..200vh = Hero stays pinned underneath while #work glides UP over it */
     <section
       ref={trackRef}
@@ -274,10 +289,7 @@ export function ScrollHero() {
       data-layered-section="true"
       className="relative z-10 h-[300vh] -mb-[100vh] w-full bg-[var(--color-void)]"
     >
-      <div
-        ref={stageRef}
-        className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[var(--color-void)]"
-      >
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[var(--color-void)]">
         {/* Receding Hero content wrapper */}
         <div
           ref={recedeRef}
@@ -303,71 +315,64 @@ export function ScrollHero() {
             </div>
           </div>
 
-          {/* 3 Upright Glass Planes with fixed Z strata (zero crossing / zero jitter) */}
+          {/* 3 Independent 2.5D GPU Glass Planes (strict z-order: Back z-[1], Mid z-[2], Front z-[3] — zero flicker!) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-1/2 translate-x-1/2 lg:translate-x-0 lg:right-[7%] xl:right-[9%] top-1/2 -translate-y-1/2 z-[2] h-[240px] w-[240px] sm:h-[310px] sm:w-[310px] lg:h-[360px] lg:w-[360px] xl:h-[400px] xl:w-[400px]"
           >
+            {/* Back plane */}
             <div
-              ref={sculptureGroupRef}
-              className="relative h-full w-full will-change-transform"
+              ref={planeBackRef}
+              className="absolute inset-0 z-[1] border border-[var(--color-hairline-strong)]/75 will-change-[transform,opacity]"
               style={{
-                transformStyle: 'preserve-3d',
-                opacity: 0.44,
+                opacity: 0.42,
+                background:
+                  'linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(5,5,5,0) 68%)',
+              }}
+            />
+            {/* Mid plane */}
+            <div
+              ref={planeMidRef}
+              className="absolute inset-5 sm:inset-7 z-[2] border border-[rgba(255,255,255,0.18)] will-change-[transform,opacity]"
+              style={{
+                opacity: 0.46,
+                background:
+                  'linear-gradient(145deg, rgba(212,169,85,0.055) 0%, rgba(5,5,5,0.02) 60%)',
               }}
             >
-              {/* Back plane (always Z behind) */}
+              <span className="absolute -left-[1px] -top-[1px] h-4 sm:h-5 w-[2px] bg-[var(--color-brass)]" />
+              <span className="absolute -left-[1px] -top-[1px] h-[2px] w-4 sm:w-5 bg-[var(--color-brass)]" />
+              <span className="absolute -bottom-[1px] -right-[1px] h-4 sm:h-5 w-[2px] bg-[var(--color-brass)]" />
+              <span className="absolute -bottom-[1px] -right-[1px] h-[2px] w-4 sm:w-5 bg-[var(--color-brass)]" />
+            </div>
+            {/* Front plane */}
+            <div
+              ref={planeFrontRef}
+              className="absolute inset-11 sm:inset-16 z-[3] border border-[var(--color-brass)]/55 p-4 sm:p-6 will-change-[transform,opacity]"
+              style={{
+                opacity: 0.48,
+                background:
+                  'linear-gradient(155deg, rgba(255,255,255,0.065) 0%, rgba(5,5,5,0.22) 72%)',
+                boxShadow: '0 22px 52px rgba(0,0,0,0.42)',
+              }}
+            >
               <div
-                ref={planeBackRef}
-                className="absolute inset-0 border border-[var(--color-hairline-strong)]/70 will-change-transform"
-                style={{
-                  background:
-                    'linear-gradient(145deg, rgba(255,255,255,0.025) 0%, rgba(5,5,5,0) 68%)',
-                }}
-              />
-              {/* Mid plane (always Z middle) */}
-              <div
-                ref={planeMidRef}
-                className="absolute inset-5 sm:inset-7 border border-[rgba(255,255,255,0.16)] will-change-transform"
-                style={{
-                  background:
-                    'linear-gradient(145deg, rgba(212,169,85,0.05) 0%, rgba(5,5,5,0.02) 60%)',
-                }}
+                ref={planeTextRef}
+                style={{ opacity: 0 }}
+                className="flex h-full w-full flex-col justify-between will-change-[opacity]"
               >
-                <span className="absolute -left-[1px] -top-[1px] h-4 sm:h-5 w-[2px] bg-[var(--color-brass)]" />
-                <span className="absolute -left-[1px] -top-[1px] h-[2px] w-4 sm:w-5 bg-[var(--color-brass)]" />
-                <span className="absolute -bottom-[1px] -right-[1px] h-4 sm:h-5 w-[2px] bg-[var(--color-brass)]" />
-                <span className="absolute -bottom-[1px] -right-[1px] h-[2px] w-4 sm:w-5 bg-[var(--color-brass)]" />
-              </div>
-              {/* Front plane (always Z front) */}
-              <div
-                ref={planeFrontRef}
-                className="absolute inset-11 sm:inset-16 border border-[var(--color-brass)]/50 p-4 sm:p-6 will-change-transform"
-                style={{
-                  background:
-                    'linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(5,5,5,0.18) 72%)',
-                  boxShadow: '0 24px 64px rgba(0,0,0,0.46)',
-                }}
-              >
-                {/* Hidden in Phase 1 (opacity: 0), smoothly appears in Phase 2 */}
-                <div
-                  ref={planeTextRef}
-                  style={{ opacity: 0 }}
-                  className="flex h-full w-full flex-col justify-between will-change-[opacity]"
-                >
-                  <div className="flex items-center justify-between font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--color-brass)]">
-                    <span>Live Work</span>
-                    <span>01—03</span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="h-[1px] w-full bg-[var(--color-hairline-strong)]" />
-                    <p className="font-display text-[22px] sm:text-[26px] xl:text-[30px] leading-none text-[var(--color-bone)]/92">
-                      Real Results
-                    </p>
-                    <p className="font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--color-ash)]">
-                      Built for people
-                    </p>
-                  </div>
+                <div className="flex items-center justify-between font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--color-brass)]">
+                  <span>Live Work</span>
+                  <span>01—03</span>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="h-[1px] w-full bg-[var(--color-hairline-strong)]" />
+                  <p className="font-display text-[22px] sm:text-[26px] xl:text-[30px] leading-none text-[var(--color-bone)]/92">
+                    Real Results
+                  </p>
+                  <p className="font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--color-ash)]">
+                    Built for people
+                  </p>
                 </div>
               </div>
             </div>
@@ -395,9 +400,9 @@ export function ScrollHero() {
             </p>
           </div>
 
-          {/* Center Interactive Stage — mathematically locked vertical spacing on ALL screens */}
+          {/* Center Interactive Stage — cached exact vertical spacing on ALL screens */}
           <div ref={stageInnerRef} className="relative z-10 flex-1 w-full">
-            {/* Phase 1 Block (centered headline + short description) */}
+            {/* Phase 1 Block */}
             <div
               ref={phase1TitleRef}
               className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-5 sm:gap-6 text-center will-change-transform"
@@ -421,7 +426,7 @@ export function ScrollHero() {
               </p>
             </div>
 
-            {/* Phase 2 Headline (same business copy promoted to bold left-aligned heading) */}
+            {/* Phase 2 Headline */}
             <p
               ref={phase2HeadlineRef}
               style={{ opacity: 0, visibility: 'hidden' }}
@@ -432,7 +437,7 @@ export function ScrollHero() {
               <span className="brass-dot">.</span>
             </p>
 
-            {/* Shared 2 CTA buttons — exact measured position in BOTH phases */}
+            {/* Shared 2 CTA buttons */}
             <div
               ref={sharedButtonsRef}
               className="absolute left-0 top-0 z-20 inline-flex flex-wrap items-center gap-3 will-change-transform"
@@ -445,13 +450,13 @@ export function ScrollHero() {
               </Link>
             </div>
 
-            {/* Phase 2 3-Project Quick-Jump Strip — exact 28/36px below buttons */}
+            {/* Phase 2 3-Project Strip (solid translucent bg — zero backdrop-blur flicker!) */}
             <div
               ref={projectStripRef}
               style={{ opacity: 0, pointerEvents: 'none' }}
               className="absolute left-0 top-0 w-full max-w-full lg:max-w-[56%] will-change-[opacity,transform]"
             >
-              <div className="grid grid-cols-3 border-y border-[var(--color-hairline-strong)] divide-x divide-[var(--color-hairline-strong)] bg-[var(--color-void)]/60 backdrop-blur-[2px]">
+              <div className="grid grid-cols-3 border-y border-[var(--color-hairline-strong)] divide-x divide-[var(--color-hairline-strong)] bg-[#050505]/85">
                 {PROJECTS.map((project) => (
                   <Link
                     key={project.slug}
@@ -477,7 +482,7 @@ export function ScrollHero() {
             </div>
           </div>
 
-          {/* Bottom calm bar — ONLY "Scroll to explore" (removed "3 live products" & bar!) */}
+          {/* Bottom calm bar */}
           <div className="relative z-10 flex items-center justify-end">
             <div
               ref={cueRef}
