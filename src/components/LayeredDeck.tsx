@@ -22,10 +22,9 @@ const SURFACE_CLASS: Record<NonNullable<LayeredSectionProps['surface']>, string>
 };
 
 /**
- * Physical layered editorial section — FULL fidelity on mobile & desktop:
- * Pins at the exact height so taller sections remain 100% scrollable,
- * then smoothly recedes (scale + translateY + depth veil) as the next
- * section physically glides up over it.
+ * Physical layered editorial section — ZERO React re-renders during scroll:
+ * Uses direct DOM ref mutations + smoothed exponential lerp inside rAF
+ * for buttery 60-120fps card layering on both mobile and desktop.
  */
 export function LayeredSection({
   id,
@@ -38,27 +37,31 @@ export function LayeredSection({
   isFirst = false,
 }: LayeredSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const watermarkRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
   const [stickyTop, setStickyTop] = useState(0);
-  const [depth, setDepth] = useState(0); // 0 = active foreground, 1 = pushed back under next layer
-  const [watermarkShift, setWatermarkShift] = useState(0);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let targetDepth = 0;
+    let smoothDepth = 0;
+    let targetWatermark = 0;
+    let smoothWatermark = 0;
     let rafId = 0;
 
-    function measure() {
+    function measureSticky() {
       const node = sectionRef.current;
       if (!node) return;
       const vh = window.innerHeight || 1;
       const rectHeight = node.offsetHeight;
-      // Pin at bottom edge if taller than viewport so user reads 100% of section first
       setStickyTop(rectHeight > vh ? -(rectHeight - vh) : 0);
     }
 
-    function updateDepth() {
+    function measureTargets() {
       if (reduced) {
-        setDepth(0);
-        setWatermarkShift(0);
+        targetDepth = 0;
+        targetWatermark = 0;
         return;
       }
       const node = sectionRef.current;
@@ -66,46 +69,57 @@ export function LayeredSection({
       const vh = window.innerHeight || 1;
       const next = node.nextElementSibling as HTMLElement | null;
 
-      // Watermark parallax across viewport travel (same full feel on mobile & desktop)
       const rect = node.getBoundingClientRect();
       const centerNorm = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
-      setWatermarkShift(centerNorm * -64);
+      targetWatermark = centerNorm * -58;
 
-      // Recede effect driven by how far the NEXT section has slid over this one
       if (next && next.hasAttribute('data-layered-section')) {
         const nextTop = next.getBoundingClientRect().top;
-        const overlap = Math.max(0, Math.min(1, (vh - nextTop) / vh));
-        setDepth(overlap);
+        targetDepth = Math.max(0, Math.min(1, (vh - nextTop) / vh));
       } else {
-        setDepth(0);
+        targetDepth = 0;
       }
     }
 
-    function onScroll() {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateDepth);
+    function tick() {
+      smoothDepth += (targetDepth - smoothDepth) * 0.12;
+      smoothWatermark += (targetWatermark - smoothWatermark) * 0.1;
+
+      if (Math.abs(targetDepth - smoothDepth) < 0.0005) smoothDepth = targetDepth;
+      if (Math.abs(targetWatermark - smoothWatermark) < 0.05) smoothWatermark = targetWatermark;
+
+      if (contentRef.current) {
+        const scale = 1 - smoothDepth * 0.05;
+        const y = smoothDepth * -28;
+        contentRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+      if (watermarkRef.current) {
+        watermarkRef.current.style.transform = `translate3d(0, ${smoothWatermark.toFixed(2)}px, 0)`;
+      }
+      if (veilRef.current) {
+        veilRef.current.style.opacity = (smoothDepth * 0.55).toFixed(3);
+      }
+
+      rafId = requestAnimationFrame(tick);
     }
 
     function onResize() {
-      measure();
-      onScroll();
+      measureSticky();
+      measureTargets();
     }
 
-    measure();
-    updateDepth();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    measureSticky();
+    measureTargets();
+    window.addEventListener('scroll', measureTargets, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', measureTargets);
       window.removeEventListener('resize', onResize);
     };
   }, []);
-
-  const recedeScale = 1 - depth * 0.055;
-  const recedeY = depth * -32;
-  const veilOpacity = depth * 0.58;
 
   return (
     <section
@@ -135,12 +149,12 @@ export function LayeredSection({
         </div>
       ) : null}
 
-      {/* Deep background watermark plane (true multi-plane parallax) */}
+      {/* Deep background watermark plane */}
       {watermark ? (
         <div
+          ref={watermarkRef}
           aria-hidden="true"
           className="pointer-events-none select-none absolute right-4 sm:right-10 lg:right-14 top-6 sm:top-8 z-0 will-change-transform"
-          style={{ transform: `translate3d(0, ${watermarkShift.toFixed(1)}px, 0)` }}
         >
           <span className="font-display font-extrabold leading-none text-[var(--color-bone)]/[0.045] text-[clamp(7rem,22vw,18rem)]">
             {watermark}
@@ -150,19 +164,18 @@ export function LayeredSection({
 
       {/* Receding content plane */}
       <div
+        ref={contentRef}
         className={`relative z-10 origin-top will-change-transform ${className}`}
-        style={{
-          transform: `translate3d(0, ${recedeY.toFixed(1)}px, 0) scale(${recedeScale.toFixed(4)})`,
-        }}
       >
         {children}
       </div>
 
       {/* Depth dimming veil when next physical layer slides on top */}
       <div
+        ref={veilRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-30 bg-black will-change-[opacity]"
-        style={{ opacity: veilOpacity }}
+        style={{ opacity: 0 }}
       />
     </section>
   );

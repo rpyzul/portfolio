@@ -11,7 +11,6 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
     const node = ref.current;
     if (!node) return;
 
-    // Immediately show if reduced motion is enabled or element is already above/near viewport
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(true);
       return;
@@ -88,6 +87,9 @@ export function EditorialRule() {
   );
 }
 
+/**
+ * Direct-DOM smoothed parallax layer (ZERO React setState on scroll).
+ */
 export function ParallaxLayer({
   children,
   offset = 24,
@@ -98,40 +100,46 @@ export function ParallaxLayer({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [shift, setShift] = useState(0);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let targetShift = 0;
+    let smoothShift = 0;
     let rafId = 0;
 
-    function update() {
+    function measure() {
       const node = ref.current;
       if (!node) return;
       const rect = node.getBoundingClientRect();
       const viewportH = window.innerHeight || 1;
-      // Normalized -1..1 as element travels across viewport
       const center = rect.top + rect.height * 0.5;
       const normalized = Math.max(-1, Math.min(1, (center - viewportH * 0.5) / viewportH));
-      setShift(normalized * offset);
+      targetShift = normalized * offset;
     }
 
-    function onScroll() {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(update);
+    function tick() {
+      smoothShift += (targetShift - smoothShift) * 0.1;
+      if (Math.abs(targetShift - smoothShift) < 0.05) smoothShift = targetShift;
+      if (ref.current) {
+        ref.current.style.transform = `translate3d(0, ${smoothShift.toFixed(2)}px, 0)`;
+      }
+      rafId = requestAnimationFrame(tick);
     }
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    rafId = requestAnimationFrame(tick);
+
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
     };
   }, [offset]);
 
   return (
-    <div ref={ref} className={`will-change-transform ${className}`} style={{ transform: `translate3d(0, ${shift.toFixed(1)}px, 0)` }}>
+    <div ref={ref} className={`will-change-transform ${className}`}>
       {children}
     </div>
   );
