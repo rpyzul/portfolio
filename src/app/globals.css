@@ -1,104 +1,211 @@
 @import 'tailwindcss';
 
 :root {
-  --color-void-black: #020202;
-  --color-surface-black: #000000;
-  --color-charcoal-hairline: #292a2c;
-  --color-bone-white: #ffffff;
-  --color-ash-gray: #9b9b9b;
+  --color-void: #050505;
+  --color-surface: #0e0e10;
+  --color-elevated: #151518;
+  --color-hairline: #26262a;
+  --color-hairline-strong: #3a3a40;
+  --color-bone: #f8f7f3;
+  --color-ash: #a5a29c;
+  --color-cream: #f4f1ea;
+  --color-ink: #101012;
+  --color-ink-muted: #4b4944;
+  --color-brass: #d4a955;
+  --color-brass-hover: #e2bc6f;
 
-  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--color-void-black);
-  color: var(--color-bone-white);
+  background-color: var(--color-void);
+  color: var(--color-bone);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
-  background-color: var(--color-void-black);
-  color: var(--color-bone-white);
-  font-family: var(--font-display);
+  background-color: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
 }
 
 a[href],
-button {
+button,
+summary,
+label[for] {
   cursor: pointer;
 }
 
+button:disabled,
+a[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 a[href]:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--color-bone-white);
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-brass);
   outline-offset: 3px;
 }
 
-.opx-pill {
+/* Primary Brass CTA (sharp editorial radius, generous tap height) */
+.btn-brass {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 9px 18px;
-  border-radius: 45px;
-  border: 1px solid var(--color-bone-white);
-  background-color: transparent;
-  color: var(--color-bone-white);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-brass);
+  background-color: var(--color-brass);
+  color: var(--color-void);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
-.opx-pill:hover {
-  background-color: var(--color-bone-white);
-  color: var(--color-void-black);
+.btn-brass:hover {
+  background-color: var(--color-brass-hover);
+  border-color: var(--color-brass-hover);
+  transform: translateY(-1px);
 }
 
-.opx-pill:active {
-  background-color: var(--color-ash-gray);
-  border-color: var(--color-ash-gray);
-  color: var(--color-void-black);
+.btn-brass:active {
+  transform: translateY(0);
 }
 
-.opx-pill-muted {
+/* Secondary Outlined CTA */
+.btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 9px 18px;
-  border-radius: 45px;
-  border: 1px solid var(--color-charcoal-hairline);
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-hairline-strong);
   background-color: transparent;
-  color: var(--color-ash-gray);
-  font-size: 14px;
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
-.opx-pill-muted:hover {
-  border-color: var(--color-bone-white);
-  color: var(--color-bone-white);
+.btn-outline:hover {
+  border-color: var(--color-bone);
+  background-color: var(--color-bone);
+  color: var(--color-void);
 }
 
-.opx-divider {
+.btn-outline:active {
+  background-color: var(--color-ash);
+  border-color: var(--color-ash);
+  color: var(--color-void);
+}
+
+/* Editorial inverted button for light cream drawer */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.75rem 1.4rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.btn-ink:hover {
+  background-color: transparent;
+  color: var(--color-ink);
+}
+
+/* Thin architectural rule */
+.editorial-rule {
   border: 0;
-  border-top: 1px solid var(--color-charcoal-hairline);
+  border-top: 1px solid var(--color-hairline);
   margin: 0;
 }
 
-.magnetic-pill {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+/* Subtle vertical structural column guides (desktop editorial rhythm) */
+.editorial-guides {
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px
+  );
+  background-size: 25% 100%;
+}
+
+/* Subtle brass square period accent */
+.brass-dot {
+  color: var(--color-brass);
+}
+
+/* Perspective wrapper for layered card tilt */
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
   will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .editorial-guides {
+    background-image: none;
+  }
 }
