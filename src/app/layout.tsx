@@ -11,9 +11,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://rifizul.xyz'),
   title: 'Arif Izzul | AI Product Builder Portfolio',
   description:
-    'Selected AI web products, workflow automations, and an offline-first UMKM Android product built by Arif Izzul.',
+    'Selected shipped products by Arif Izzul: Pundia (offline-first Android UMKM fintech), Sanding (DIY digital wedding invitation platform), and Wiro Rakindo (interactive 3D B2B retail configurator).',
 };
 
 const themeScript = `(function(){try{var s=localStorage.getItem('arifizzul-portfolio-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();`;

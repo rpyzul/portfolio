@@ -2,16 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { PRINCIPLES, PROFILE, PROJECTS } from '@/data/projects';
 
 describe('Portfolio content integrity', () => {
-  it('places Pundia first as the flagship product followed by ReceiptLens and PageAudit AI', () => {
+  it('places Pundia first as the flagship product followed by Sanding and Wiro Rakindo', () => {
     expect(PROJECTS).toHaveLength(3);
     expect(PROJECTS[0].slug).toBe('pundia');
     expect(PROJECTS[0].index).toBe('01');
     expect(PROJECTS[0].featured).toBe(true);
     expect(PROJECTS[0].flagshipMetrics).toHaveLength(4);
-    expect(PROJECTS[1].slug).toBe('receiptlens');
+    expect(PROJECTS[1].slug).toBe('sanding');
     expect(PROJECTS[1].index).toBe('02');
-    expect(PROJECTS[2].slug).toBe('pageaudit-ai');
+    expect(PROJECTS[1].liveUrl).toBe('https://sanding.web.id');
+    expect(PROJECTS[2].slug).toBe('wiro-rakindo');
     expect(PROJECTS[2].index).toBe('03');
+    expect(PROJECTS[2].liveUrl).toBe('https://wirorakindo.com');
   });
 
   it('contains valid public URLs, verified Pundia engineering proof, and zero placeholders', () => {

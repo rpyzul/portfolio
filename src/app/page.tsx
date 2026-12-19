@@ -23,10 +23,10 @@ export default function HomePage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-            Self-taught product builder shipping flagship offline-first fintech
-            software on Android (Pundia) alongside production AI web apps with
-            multi-step Gemini pipelines, PostgreSQL Row Level Security, SSRF
-            defense, and golden eval suites.
+            Self-taught product builder shipping offline-first fintech software
+            on Android (Pundia), a full-stack digital wedding invitation platform
+            (Sanding), and an interactive 3D B2B retail configurator (Wiro
+            Rakindo).
           </p>
 
           <p className="text-sm text-[var(--ink-muted)]">
@@ -283,7 +283,7 @@ export default function HomePage() {
             {PROFILE.name} | {PROFILE.role}
           </p>
           <p className="font-mono">
-            Pundia | ReceiptLens | PageAudit AI
+            Pundia | Sanding | Wiro Rakindo
           </p>
         </div>
       </footer>

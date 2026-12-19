@@ -75,58 +75,68 @@ export const PROJECTS: PortfolioProject[] = [
   },
   {
     index: '02',
-    slug: 'receiptlens',
-    name: 'ReceiptLens',
+    slug: 'sanding',
+    name: 'Sanding',
     tagline:
-      'Multimodal AI receipt scanner and authenticated cloud expense ledger.',
+      'DIY digital wedding invitation platform with a 6-step no-login editor, 10 Living Multi-Room templates, and Midtrans checkout.',
     summary:
-      'Turns receipt photos or pasted text into Zod-validated expense records in under 30 seconds, backed by per-user PostgreSQL Row Level Security and real-time AI cost observability.',
-    liveUrl: 'https://receiptlens-seven.vercel.app',
-    liveLabel: 'Try Live Demo',
-    repoUrl: 'https://github.com/rpyzul/receiptlens',
-    decisionNoteUrl:
-      'https://github.com/rpyzul/receiptlens/blob/main/docs/PRODUCT_DECISION_NOTE.md',
-    proofBadges: ['5/5 Eval Suite', '5/5 RLS Isolation', '21/21 Unit Tests'],
+      'Full-stack Next.js 15 + Prisma + Supabase platform letting Indonesian couples design, preview, and publish personal wedding invitations from mobile or desktop at a flat Rp89,000 fee for 6 months, with zero drag-and-drop clutter.',
+    liveUrl: 'https://sanding.web.id',
+    liveLabel: 'Visit sanding.web.id',
+    proofBadges: [
+      '10 Curated Templates',
+      '6-Step Try-First Editor',
+      'Midtrans Snap Webhook',
+      'Vitest + Playwright E2E',
+    ],
     highlights: [
-      'Hybrid Try-First UX preserves guest drafts until sign-in while enforcing strict per-user PostgreSQL RLS on /api/expenses.',
-      'Routes short text to gemini-3.5-flash-lite and photos to gemini-3.5-flash with automatic fallback and per-scan token/USD telemetry.',
-      'Supports real-time Qty * Unit price line-item editing while keeping tax/fee adjustments intact, plus PII-scrubbed telemetry and Error Boundaries.',
+      'Built a Try-First 6-step guided editor with localStorage autosave, client-side image compression, 30 WCAG AA curated palettes (no free color picker), and 8 built-in audio tracks plus custom uploads.',
+      'Engineered Shared Living Stage multi-room templates with 60fps material transitions, ambient motion obeying prefers-reduced-motion, and noindex/nofollow privacy on guest invitation routes (/u/[slug]).',
+      'Integrated timing-safe SHA-512 Midtrans Snap payment webhook verification, idempotent PAID activation, Open Graph PNG generation (/api/og/[slug]), and mobile/desktop Playwright E2E tests.',
     ],
     stack: [
       'Next.js 15',
+      'React 19',
       'TypeScript',
-      'Gemini AI',
-      'Supabase Auth & RLS',
+      'Tailwind v4',
+      'Prisma',
+      'Supabase',
+      'GSAP',
       'Zod',
+      'Midtrans',
+      'Playwright',
       'Vitest',
     ],
   },
   {
     index: '03',
-    slug: 'pageaudit-ai',
-    name: 'PageAudit AI',
+    slug: 'wiro-rakindo',
+    name: 'Wiro Rakindo',
     tagline:
-      'Two-step SaaS landing page conversion auditor with n8n JSON webhooks.',
+      'B2B retail equipment website with interactive 3D gondola previews, store area estimator, and WhatsApp quotation builder.',
     summary:
-      'Separates objective HTML extraction from conversion critique across four scoring pillars, then dispatches structured findings straight to n8n or any HTTPS webhook.',
-    liveUrl: 'https://pageaudit-ai-five.vercel.app/',
-    liveLabel: 'Try Live Demo',
-    repoUrl: 'https://github.com/rpyzul/pageaudit-ai',
-    decisionNoteUrl:
-      'https://github.com/rpyzul/pageaudit-ai/blob/main/docs/PRODUCT_DECISION_NOTE.md',
-    proofBadges: ['3/3 Live Eval', '$0.00035 Fast Run', '9/9 Security Tests'],
+      'Commercial React 19 + Three.js storefront and configurator for a Surakarta retail fixtures supplier (5+ years, 700+ deliveries, 20+ provinces), turning complex gondola shelving specs into instant, structured quotation requests.',
+    liveUrl: 'https://wirorakindo.com',
+    liveLabel: 'Visit wirorakindo.com',
+    proofBadges: [
+      '3D Three.js Viewers',
+      '700+ Deliveries',
+      '20+ Provinces',
+      'Unit-Tested Pricing',
+    ],
     highlights: [
-      'Two-step AI pipeline (extract-structure -> conversion-audit) grounds 0-100 pillar scores and two Hero Rewrite options in factual page copy.',
-      'Defense-in-depth SSRF guard validates protocols, IP literals, DNS resolution, and manual redirect hops to block internal targets (400 SSRF_BLOCKED).',
-      'Dispatches pageaudit.completed envelopes with X-PageAudit-Event and optional X-PageAudit-Secret headers scrubbed from structured server logs.',
+      'Built interactive 3D gondola and miniature store viewers (Three.js) alongside a store area estimator, powder-coat color picker, and interactive POS demo modal for minimarket and wholesale buyers.',
+      'Engineered structured quotation previews and WhatsApp checkout handoffs backed by unit-tested pricing, checkout, quotation, and SEO modules.',
+      'Enforced strict readability and accessibility rules: zero sub-12px text, 44x44px minimum touch targets, visible keyboard focus outlines, skip-to-content navigation, and zero placeholder clients.',
     ],
     stack: [
-      'Next.js 15',
+      'React 19',
       'TypeScript',
-      '2-Step Gemini',
-      'SSRF Guard',
-      'n8n Webhooks',
-      'Vitest',
+      'Vite',
+      'Tailwind v4',
+      'Three.js',
+      'Lucide Icons',
+      'Node Test Runner',
     ],
   },
 ];
@@ -134,26 +144,26 @@ export const PROJECTS: PortfolioProject[] = [
 export const PRINCIPLES: BuildPrinciple[] = [
   {
     number: '01',
-    title: 'Mini-Spec Before Code',
+    title: 'Product Spec Before Code',
     description:
-      'Every product starts with a half-page spec defining the real user bottleneck, smallest testable MVP, explicit out-of-scope cuts, and measurable success criteria.',
+      'Every build starts with a focused PRD or mini-spec defining the real user bottleneck, smallest testable MVP, explicit non-goals, and clear success criteria.',
   },
   {
     number: '02',
-    title: 'Cost & Security Guardrails Early',
+    title: 'Security & Privacy Guardrails Early',
     description:
-      'API keys remain strictly server-side, user inputs pass Zod schemas, public AI endpoints enforce tiered rate limits, and outbound URL fetchers enforce SSRF checks.',
+      'API keys stay server-side, user inputs pass Zod schemas, payment webhooks verify SHA-512 signatures, and personal invitation routes enforce noindex privacy.',
   },
   {
     number: '03',
-    title: 'Measured Evals Over Guesswork',
+    title: 'Accessibility & Readability First',
     description:
-      'Prompt and parser updates are tested against golden datasets measuring schema accuracy, latency, and token unit cost rather than relying on one-off manual checks.',
+      'Interfaces enforce crisp contrast, comfortable typography floors, 44x44px touch targets, reduced-motion support, and frictionless mobile-first workflows.',
   },
   {
     number: '04',
     title: 'Iterative QA & AGENTS.md Discipline',
     description:
-      'AI tools accelerate decomposition and parallel execution inside strict workspace rules, backed by automated unit tests, live browser verification, and real user feedback.',
+      'AI tools accelerate decomposition and execution inside strict workspace rules, backed by automated unit tests, Playwright E2E checks, and real user feedback.',
   },
 ];
