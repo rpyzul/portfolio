@@ -26,10 +26,10 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
               type="button"
               onClick={() => setSelected(filter)}
               aria-pressed={isActive}
-              className={`min-h-[44px] px-5 font-mono-meta text-[12px] uppercase tracking-[0.12em] border transition-colors ${
+              className={`min-h-[44px] min-w-[44px] px-5 font-mono-meta text-[12px] uppercase tracking-[0.12em] border transition-colors ${
                 isActive
                   ? 'border-[var(--color-brass)] bg-[var(--color-brass)] text-[var(--color-void)]'
-                  : 'border-[var(--color-hairline-strong)] bg-transparent text-[var(--color-ash)] hover:border-[var(--color-bone)] hover:text-[var(--color-bone)]'
+                  : 'border-[var(--color-control-border)] bg-transparent text-[var(--color-ash)] hover:border-[var(--color-bone)] hover:text-[var(--color-bone)]'
               }`}
             >
               {filter}
@@ -42,18 +42,17 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
       </div>
 
       <div className="divide-y divide-[var(--color-hairline)]">
-        {visible.map((project) => {
+        {visible.map((project, idx) => {
           const domainLabel = project.liveUrl.replace(/^https?:\/\//, '');
           return (
             <article
               key={project.slug}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-10 sm:py-12 items-center"
             >
-              {/* Compact framed thumbnail — max 460px wide so screenshots stay crisp & tasteful */}
               <div className="lg:col-span-5">
                 <Link
                   href={project.caseStudyPath}
-                  className="group block max-w-[460px] border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] hover:border-[var(--color-brass)] transition-colors"
+                  className="group block max-w-[460px] border border-[var(--color-control-border)] bg-[var(--color-surface)] hover:border-[var(--color-brass)] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] bg-[var(--color-void)] px-3.5 py-2 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[var(--color-ash)]">
                     <span className="text-[var(--color-brass)]">{project.index}</span>
@@ -66,7 +65,9 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
                         alt={project.imageAlt}
                         width={1024}
                         height={640}
-                        className="h-full w-full object-cover object-top grayscale transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0 group-focus-within:grayscale-0 group-hover:scale-[1.03]"
+                        fetchPriority={idx === 0 ? 'high' : 'auto'}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        className="h-full w-full object-cover object-top [@media(hover:hover)]:grayscale transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-focus-within:grayscale-0 [@media(hover:hover)]:group-hover:scale-[1.03]"
                       />
                     </div>
                   </div>

@@ -37,17 +37,15 @@ export interface WorkPrinciple {
   description: string;
 }
 
-export interface CapabilityItem {
+interface CapabilityItem {
   index: string;
   title: string;
   summary: string;
   deliverables: string;
-  previewImage: string;
-  previewAlt: string;
   relatedSlug: string;
 }
 
-export interface SystemPillar {
+interface SystemPillar {
   number: string;
   title: string;
   body: string;
@@ -55,18 +53,18 @@ export interface SystemPillar {
   href: string;
 }
 
-export interface FaqItem {
+interface FaqItem {
   question: string;
   answer: string;
 }
 
-export interface TimelineEntry {
+interface TimelineEntry {
   period: string;
   role: string;
   summary: string;
 }
 
-export interface SocialLink {
+interface SocialLink {
   label: string;
   href: string;
 }
@@ -134,7 +132,7 @@ export const PROJECTS: PortfolioProject[] = [
       },
     ],
     technicalSnapshot: [
-      { label: 'Platform', value: 'Android (Capacitor 9) + Web Showcase (pundia.my.id)' },
+      { label: 'Platform', value: 'Android (Capacitor 9) + Web Site (pundia.my.id)' },
       { label: 'Core Stack', value: 'React 19, TypeScript, Tailwind CSS v4, Dexie / IndexedDB' },
       { label: 'Native Layer', value: '4 custom Java plugins (voice, Drive OAuth, biometrics, system UI)' },
       { label: 'Testing & CI', value: '143/143 Vitest tests across 20 suites + GitHub Actions APK/AAB builds' },
@@ -255,8 +253,6 @@ export const CAPABILITIES: CapabilityItem[] = [
     summary:
       'Sharp mini-specs before a single line of code: who it serves, what belongs in MVP, and how to measure whether it works.',
     deliverables: 'Problem framing, user flows, MVP scoping, English product docs',
-    previewImage: '/images/pundia.png',
-    previewAlt: 'Pundia product interface preview',
     relatedSlug: 'pundia',
   },
   {
@@ -265,8 +261,6 @@ export const CAPABILITIES: CapabilityItem[] = [
     summary:
       'Full-stack Next.js and React platforms with real databases, clean checkout flows, and responsive phone-first layouts.',
     deliverables: 'Next.js App Router, Supabase/Prisma, payment webhooks, Vercel deploy',
-    previewImage: '/images/sanding.png',
-    previewAlt: 'Sanding web platform editor preview',
     relatedSlug: 'sanding',
   },
   {
@@ -275,8 +269,6 @@ export const CAPABILITIES: CapabilityItem[] = [
     summary:
       'Mobile apps built for real-world conditions: instant local persistence, voice input gestures, and user-owned cloud backups.',
     deliverables: 'Capacitor Android builds, IndexedDB/Dexie, native Java plugins',
-    previewImage: '/images/pundia.png',
-    previewAlt: 'Pundia offline-first Android ledger preview',
     relatedSlug: 'pundia',
   },
   {
@@ -285,8 +277,6 @@ export const CAPABILITIES: CapabilityItem[] = [
     summary:
       'Expressive browser experiences and B2B configurators that clarify complex physical products instead of burying them in PDFs.',
     deliverables: 'Three.js viewers, space estimators, scroll choreography, micro-interactions',
-    previewImage: '/images/wiro-rakindo.png',
-    previewAlt: 'Wiro Rakindo 3D rack viewer preview',
     relatedSlug: 'wiro-rakindo',
   },
   {
@@ -295,8 +285,6 @@ export const CAPABILITIES: CapabilityItem[] = [
     summary:
       'Practical AI features wired on the backend with structured JSON validation, fallback handling, and clear cost guardrails.',
     deliverables: 'Gemini/LLM API routes, structured outputs, prompt evaluation, rate limits',
-    previewImage: '/images/sanding.png',
-    previewAlt: 'Structured web workflow preview',
     relatedSlug: 'pundia',
   },
 ];

@@ -17,9 +17,33 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = PROJECTS.find((item) => item.slug === slug);
   if (!project) return { title: 'Project not found | Arif Izzul' };
+  const title = `${project.name} Case Study | Arif Izzul`;
   return {
-    title: `${project.name} Case Study | Arif Izzul`,
+    title,
     description: project.summary,
+    alternates: {
+      canonical: project.caseStudyPath,
+    },
+    openGraph: {
+      title,
+      description: project.summary,
+      url: `https://rifizul.xyz${project.caseStudyPath}`,
+      type: 'article',
+      images: [
+        {
+          url: project.imageSrc,
+          width: 1024,
+          height: 640,
+          alt: project.imageAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: project.summary,
+      images: [project.imageSrc],
+    },
   };
 }
 
@@ -40,8 +64,7 @@ export default async function CaseStudyPage({
     <div className="min-h-screen bg-[var(--color-void)] text-[var(--color-bone)] flex flex-col">
       <SiteHeader />
 
-      <main className="w-full flex-1">
-        {/* Compact Asymmetric Editorial Hero (image never exceeds 520px wide) */}
+      <main id="main-content" className="w-full flex-1">
         <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24 editorial-guides">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
@@ -58,6 +81,11 @@ export default async function CaseStudyPage({
               <p className="max-w-[600px] text-[16px] leading-[1.65] text-[var(--color-ash)]">
                 {project.summary}
               </p>
+              <ul className="max-w-[600px] space-y-2 border-l border-[var(--color-brass)]/50 pl-4 text-[14px] sm:text-[15px] leading-[1.6] text-[var(--color-bone)]/85">
+                {project.outcomes.map((outcome) => (
+                  <li key={outcome}>{outcome}</li>
+                ))}
+              </ul>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href={project.liveUrl}
@@ -74,7 +102,7 @@ export default async function CaseStudyPage({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="max-w-[520px] lg:ml-auto border border-[var(--color-hairline-strong)] bg-[var(--color-surface)]">
+              <div className="max-w-[520px] lg:ml-auto border border-[var(--color-control-border)] bg-[var(--color-surface)]">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] bg-[var(--color-void)] px-3.5 py-2 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[var(--color-ash)]">
                   <span className="text-[var(--color-brass)]">Live snapshot</span>
                   <span>{domainLabel}</span>
@@ -98,21 +126,20 @@ export default async function CaseStudyPage({
 
         <hr className="editorial-rule" />
 
-        {/* Problem & Solution */}
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
             <div className="space-y-4 border-t border-[var(--color-hairline-strong)] pt-6">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+              <h2 className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 01 / The problem
-              </p>
+              </h2>
               <p className="text-[17px] sm:text-[18px] leading-[1.68] text-[var(--color-bone)]/90">
                 {project.problem}
               </p>
             </div>
             <div className="space-y-4 border-t border-[var(--color-hairline-strong)] pt-6">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+              <h2 className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 02 / The solution
-              </p>
+              </h2>
               <p className="text-[17px] sm:text-[18px] leading-[1.68] text-[var(--color-bone)]/90">
                 {project.solution}
               </p>
@@ -122,7 +149,6 @@ export default async function CaseStudyPage({
 
         <hr className="editorial-rule" />
 
-        {/* Key Product Decisions */}
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
             Key product decisions<span className="brass-dot">.</span>
@@ -150,7 +176,6 @@ export default async function CaseStudyPage({
 
         <hr className="editorial-rule" />
 
-        {/* Technical Snapshot */}
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-8">
           <h2 className="font-display font-bold text-[clamp(2.5rem,4.8vw,4rem)] text-[var(--color-bone)]">
             Technical snapshot<span className="brass-dot">.</span>
@@ -174,11 +199,10 @@ export default async function CaseStudyPage({
 
         <hr className="editorial-rule" />
 
-        {/* Next Project Banner */}
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24">
           <Link
             href={nextProject.caseStudyPath}
-            className="group flex flex-col sm:flex-row sm:items-end justify-between gap-6 border border-[var(--color-hairline-strong)] bg-[var(--color-surface)] p-8 sm:p-12 transition-colors hover:border-[var(--color-brass)]"
+            className="group flex flex-col sm:flex-row sm:items-end justify-between gap-6 border border-[var(--color-control-border)] bg-[var(--color-surface)] p-8 sm:p-12 transition-colors hover:border-[var(--color-brass)]"
           >
             <div className="space-y-2">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">

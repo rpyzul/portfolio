@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollProgressRail } from '@/components/ScrollProgressRail';
 import { SplitMenuDrawer } from '@/components/SplitMenuDrawer';
 import { PROFILE } from '@/data/projects';
+import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
 
 const SECTION_LABELS: Record<string, string> = {
   work: '01 / Selected Work',
@@ -12,6 +13,7 @@ const SECTION_LABELS: Record<string, string> = {
   system: '03 / System',
   builder: '04 / The Builder',
   faq: '05 / FAQ',
+  contact: '06 / Contact',
 };
 
 const SECTION_IDS = Object.keys(SECTION_LABELS);
@@ -20,47 +22,70 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleClose = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
 
   useEffect(() => {
+    const trackedSections = SECTION_IDS.map((id) => ({
+      id,
+      el: document.getElementById(id),
+    })).filter((entry): entry is { id: string; el: HTMLElement } => entry.el !== null);
+
     let rafId = 0;
 
     function computeState() {
+      rafId = 0;
       const sy = window.scrollY;
-      setScrolled(sy > 36);
+      setScrolled((prev) => {
+        const next = sy > 36;
+        return prev === next ? prev : next;
+      });
 
-      // When near top of Hero, always show role + location (never a sticky lower section)
-      if (sy < window.innerHeight * 0.42) {
-        setActiveSection('');
+      if (trackedSections.length === 0) {
         return;
       }
 
-      // Because LayeredSection uses sticky stacking, find the deepest section
-      // whose top edge has entered the upper reading band of the viewport.
+      if (sy < window.innerHeight * 0.42) {
+        setActiveSection((prev) => (prev === '' ? prev : ''));
+        return;
+      }
+
+      // Check un-sticky flow anchors so sticky layered sections report monotonic scroll order.
       const triggerY = window.innerHeight * 0.42;
+      const nearBottom =
+        window.innerHeight + sy >= document.documentElement.scrollHeight - 48;
+
       let current = '';
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (!el) continue;
+      for (const { id, el } of trackedSections) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= triggerY) {
           current = id;
         }
       }
-      setActiveSection(current);
+      if (nearBottom && trackedSections.some((entry) => entry.id === 'contact')) {
+        current = 'contact';
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
     }
 
-    function onScroll() {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(computeState);
+    function onViewportChange() {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(computeState);
+      }
     }
 
     computeState();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    const unsubScroll = subscribeScroll(onViewportChange);
+    const unsubResize = subscribeResize(onViewportChange);
+
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unsubScroll();
+      unsubResize();
     };
   }, []);
 
@@ -70,10 +95,14 @@ export function SiteHeader() {
 
   return (
     <>
+      <a href="#main-content" className="skip-link btn-brass">
+        Skip to main content
+      </a>
+
       <ScrollProgressRail />
 
       <header
-        className={`fixed inset-x-0 top-0 z-[100] transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-[100] transition-colors duration-300 ${
           scrolled
             ? 'bg-[var(--color-void)]/92 backdrop-blur-md border-b border-[var(--color-hairline)]'
             : 'bg-gradient-to-b from-[#050505]/85 to-transparent border-b border-transparent'
@@ -82,7 +111,7 @@ export function SiteHeader() {
         <div className="flex h-[72px] w-full items-center justify-between gap-4 px-5 sm:px-10 lg:px-14">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold tracking-[0.08em] uppercase text-[var(--color-bone)] hover:text-[var(--color-brass)] transition-colors"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap text-[14px] font-semibold tracking-[0.08em] uppercase text-[var(--color-bone)] hover:text-[var(--color-brass)] transition-colors"
           >
             <span className="font-display text-[26px] leading-none tracking-[0.01em]">
               {PROFILE.name}
@@ -90,10 +119,7 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <p
-            key={centerText}
-            className="hidden md:block font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--color-ash)] transition-opacity duration-300"
-          >
+          <p className="hidden lg:block whitespace-nowrap font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--color-ash)] transition-colors duration-300">
             {activeSection ? (
               <span className="text-[var(--color-brass)]">{centerText}</span>
             ) : (
@@ -101,19 +127,21 @@ export function SiteHeader() {
             )}
           </p>
 
-          <div className="flex items-center gap-3">
+          <nav aria-label="Primary" className="flex shrink-0 items-center gap-3">
             <Link
               href="/start"
-              className="hidden sm:inline-flex min-h-[44px] items-center px-4 text-[12px] font-mono-meta uppercase tracking-[0.1em] text-[var(--color-bone)] hover:text-[var(--color-brass)] transition-colors"
+              className="hidden sm:inline-flex min-h-[44px] items-center whitespace-nowrap px-4 text-[12px] font-mono-meta uppercase tracking-[0.1em] text-[var(--color-bone)] hover:text-[var(--color-brass)] transition-colors"
             >
               Start a project
             </Link>
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
+              aria-controls="site-navigation-drawer"
               aria-label="Open navigation menu"
-              className="inline-flex min-h-[44px] items-center gap-2.5 border border-[var(--color-hairline-strong)] bg-[var(--color-void)]/80 px-4 text-[12px] font-mono-meta uppercase tracking-[0.12em] text-[var(--color-bone)] transition-colors hover:border-[var(--color-brass)] hover:text-[var(--color-brass)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2.5 whitespace-nowrap border border-[var(--color-control-border)] bg-[var(--color-void)]/80 px-4 text-[12px] font-mono-meta uppercase tracking-[0.12em] text-[var(--color-bone)] transition-colors hover:border-[var(--color-brass)] hover:text-[var(--color-brass)]"
             >
               <span>Menu</span>
               <span aria-hidden="true" className="flex flex-col gap-[4px]">
@@ -121,11 +149,11 @@ export function SiteHeader() {
                 <span className="block h-[1.5px] w-4 bg-current" />
               </span>
             </button>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <SplitMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <SplitMenuDrawer open={menuOpen} onClose={handleClose} triggerRef={menuButtonRef} />
     </>
   );
 }

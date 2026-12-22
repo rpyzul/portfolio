@@ -24,8 +24,10 @@ export function CopyEmailButton({ variant = 'outline' }: { variant?: 'outline' |
       document.body.appendChild(textarea);
       textarea.select();
       try {
-        document.execCommand('copy');
-        setCopied(true);
+        const succeeded = document.execCommand('copy');
+        if (succeeded) {
+          setCopied(true);
+        }
       } finally {
         document.body.removeChild(textarea);
       }

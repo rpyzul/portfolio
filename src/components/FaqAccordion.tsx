@@ -11,6 +11,8 @@ export function FaqAccordion() {
     <div className="border-t border-[var(--color-hairline)]">
       {FAQS.map((item, idx) => {
         const isOpen = openIndex === idx;
+        const triggerId = `faq-trigger-${idx}`;
+        const panelId = `faq-panel-${idx}`;
         return (
           <MotionReveal key={item.question} variant="lift" delayMs={idx * 45}>
             <div
@@ -25,9 +27,11 @@ export function FaqAccordion() {
                 }`}
               />
               <button
+                id={triggerId}
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                 aria-expanded={isOpen}
+                aria-controls={panelId}
                 className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 pl-3 pr-1 sm:pl-4 text-left transition-colors"
               >
                 <span
@@ -44,14 +48,21 @@ export function FaqAccordion() {
                   className={`flex h-9 w-9 shrink-0 items-center justify-center border font-mono-meta text-[16px] text-[var(--color-brass)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isOpen
                       ? 'border-[var(--color-brass)] bg-[var(--color-brass)]/10 rotate-180'
-                      : 'border-[var(--color-hairline-strong)] rotate-0 group-hover:border-[var(--color-brass)]'
+                      : 'border-[var(--color-control-border)] rotate-0 group-hover:border-[var(--color-brass)]'
                   }`}
                 >
                   {isOpen ? '−' : '+'}
                 </span>
               </button>
 
-              <div className="accordion-panel" data-open={isOpen ? 'true' : 'false'}>
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={triggerId}
+                aria-hidden={!isOpen}
+                className="accordion-panel"
+                data-open={isOpen ? 'true' : 'false'}
+              >
                 <div>
                   <p className="max-w-[680px] pb-6 pl-3 sm:pl-4 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--color-ash)]">
                     {item.answer}

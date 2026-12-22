@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE, PROJECTS, SOCIAL_LINKS } from '@/data/projects';
 
 const DRAWER_LINKS = [
@@ -11,33 +12,76 @@ const DRAWER_LINKS = [
   { label: 'Start a project', href: '/start' },
 ];
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function SplitMenuDrawer({
   open,
   onClose,
+  triggerRef,
 }: {
   open: boolean;
   onClose: () => void;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const [activePreview, setActivePreview] = useState(0);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const focusRaf = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    function getFocusable(): HTMLElement[] {
+      const dialog = dialogRef.current;
+      if (!dialog) return [];
+      return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null,
+      );
+    }
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (!active || active === first || !dialogRef.current?.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !dialogRef.current?.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusRaf);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      const restoreTarget = triggerRef?.current ?? previouslyFocused;
+      restoreTarget?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, triggerRef]);
 
   if (!open) return null;
 
@@ -45,14 +89,22 @@ export function SplitMenuDrawer({
 
   return (
     <div
+      ref={dialogRef}
+      id="site-navigation-drawer"
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
       className="fixed inset-0 z-[120] grid grid-cols-1 lg:grid-cols-2"
     >
-      {/* Left dark editorial panel */}
-      <div className="drawer-dark-in relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]">
-        <div className="absolute inset-0">
+      <div
+        onClick={(event) => {
+          if (!(event.target as HTMLElement).closest('button, a')) {
+            onClose();
+          }
+        }}
+        className="drawer-dark-in relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]"
+      >
+        <div className="pointer-events-none absolute inset-0">
           <img
             src={preview.imageSrc}
             alt=""
@@ -87,11 +139,12 @@ export function SplitMenuDrawer({
               <button
                 key={project.slug}
                 type="button"
+                aria-pressed={idx === activePreview}
                 onClick={() => setActivePreview(idx)}
-                className={`min-h-[40px] px-4 text-[12px] font-mono-meta uppercase tracking-[0.1em] border transition-colors ${
+                className={`min-h-[44px] px-4 text-[12px] font-mono-meta uppercase tracking-[0.1em] border transition-colors ${
                   idx === activePreview
                     ? 'border-[var(--color-brass)] bg-[var(--color-brass)] text-[var(--color-void)]'
-                    : 'border-[var(--color-hairline-strong)] text-[var(--color-bone)] hover:border-[var(--color-bone)]'
+                    : 'border-[var(--color-control-border)] text-[var(--color-bone)] hover:border-[var(--color-bone)]'
                 }`}
               >
                 {project.index} {project.name}
@@ -106,13 +159,13 @@ export function SplitMenuDrawer({
         </div>
       </div>
 
-      {/* Right warm cream editorial panel */}
-      <div className="drawer-light-in flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto">
+      <div className="surface-cream drawer-light-in flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto">
         <div className="flex items-center justify-between gap-4">
           <span className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
             Pages
           </span>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
@@ -129,11 +182,11 @@ export function SplitMenuDrawer({
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className="group flex items-baseline justify-between border-b border-[var(--color-ink)]/15 py-3 sm:py-4 transition-colors hover:border-[var(--color-ink)]"
+              className="group flex min-h-[56px] items-baseline justify-between border-b border-[var(--color-ink)]/15 py-3 sm:py-4 transition-colors hover:border-[var(--color-ink)]"
             >
               <span className="font-display text-[clamp(3rem,7.5vw,5.5rem)] text-[var(--color-ink)] transition-transform duration-200 group-hover:translate-x-2">
                 {item.label}
-                <span className="text-[var(--color-brass)]">.</span>
+                <span className="text-[var(--color-brass-deep)]">.</span>
               </span>
               <span
                 aria-hidden="true"
@@ -147,13 +200,13 @@ export function SplitMenuDrawer({
 
         <div className="space-y-6 pt-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <div className="space-y-2">
+            <div className="space-y-1">
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
                 Get in touch
               </p>
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="block text-[16px] sm:text-[18px] font-medium text-[var(--color-ink)] underline underline-offset-4 hover:opacity-70 break-all"
+                className="inline-flex min-h-[44px] items-center text-[16px] sm:text-[18px] font-medium text-[var(--color-ink)] underline underline-offset-4 hover:opacity-70 break-all"
               >
                 {PROFILE.email}
               </a>
@@ -163,14 +216,14 @@ export function SplitMenuDrawer({
             </Link>
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--color-ink)]/15 pt-5">
+          <div className="flex flex-wrap gap-x-2 gap-y-2 border-t border-[var(--color-ink)]/15 pt-4">
             {SOCIAL_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center font-mono-meta text-[12px] uppercase tracking-[0.1em] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-mono-meta text-[12px] uppercase tracking-[0.1em] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
               >
                 {link.label}
               </a>

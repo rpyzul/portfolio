@@ -14,11 +14,9 @@ export default function HomePage() {
     <div className="min-h-screen bg-[var(--color-void)] text-[var(--color-bone)] flex flex-col overflow-x-clip">
       <SiteHeader />
 
-      <main className="w-full flex-1">
-        {/* Layer 1: Cinematic 2-Beat Sticky 3D Scroll Hero */}
+      <main id="main-content" className="w-full flex-1">
         <ScrollHero />
 
-        {/* Layer 2: Selected Work */}
         <LayeredSection
           id="work"
           ariaLabelledBy="work-heading"
@@ -28,7 +26,7 @@ export default function HomePage() {
           className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <MotionReveal variant="mask" className="space-y-2.5">
+            <MotionReveal variant="mask" innerClassName="space-y-2.5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 01 / Selected work
               </p>
@@ -51,7 +49,6 @@ export default function HomePage() {
           <ShowcaseCards projects={PROJECTS} />
         </LayeredSection>
 
-        {/* Layer 3: Capabilities */}
         <LayeredSection
           id="capabilities"
           ariaLabelledBy="capabilities-heading"
@@ -61,7 +58,7 @@ export default function HomePage() {
           className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 lg:py-28 space-y-10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            <MotionReveal variant="mask" className="lg:col-span-7 space-y-2.5">
+            <MotionReveal variant="mask" className="lg:col-span-7" innerClassName="space-y-2.5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 02 / Capabilities
               </p>
@@ -82,7 +79,6 @@ export default function HomePage() {
           <CapabilitiesList />
         </LayeredSection>
 
-        {/* Layer 4: One Builder, The Whole System */}
         <LayeredSection
           id="system"
           ariaLabelledBy="system-heading"
@@ -91,7 +87,7 @@ export default function HomePage() {
           watermark="03"
           className="px-6 sm:px-10 lg:px-14 py-20 sm:py-28 lg:py-32 space-y-12"
         >
-          <MotionReveal variant="mask" className="space-y-3">
+          <MotionReveal variant="mask" innerClassName="space-y-3">
             <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
               03 / One builder, the whole system
             </p>
@@ -110,6 +106,7 @@ export default function HomePage() {
                 variant="lift"
                 delayMs={idx * 90}
                 className="h-full"
+                innerClassName="h-full"
               >
                 <div className="pillar-card group flex h-full flex-col justify-between gap-7 border-b md:border-b-0 md:border-r last:border-r-0 border-[var(--color-hairline-strong)] py-8 px-2 md:px-7 first:md:pl-2 last:md:pr-2">
                   <div className="space-y-3.5">
@@ -125,7 +122,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     href={pillar.href}
-                    className="editorial-link inline-flex min-h-[40px] w-fit items-center gap-1.5 font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-bone)] transition-colors hover:text-[var(--color-brass)]"
+                    className="editorial-link inline-flex min-h-[44px] min-w-[44px] w-fit items-center gap-1.5 font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-bone)] transition-colors hover:text-[var(--color-brass)]"
                   >
                     <span>{pillar.linkLabel}</span>
                     <span
@@ -141,7 +138,6 @@ export default function HomePage() {
           </div>
         </LayeredSection>
 
-        {/* Layer 5: The Builder */}
         <LayeredSection
           id="builder"
           ariaLabelledBy="builder-heading"
@@ -152,7 +148,7 @@ export default function HomePage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <ParallaxLayer offset={-16} className="lg:col-span-4 space-y-2">
-              <MotionReveal variant="left" className="space-y-2">
+              <MotionReveal variant="left" innerClassName="space-y-2">
                 <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                   04 / The builder
                 </p>
@@ -189,7 +185,6 @@ export default function HomePage() {
           </div>
         </LayeredSection>
 
-        {/* Layer 6: FAQ */}
         <LayeredSection
           id="faq"
           ariaLabelledBy="faq-heading"
@@ -199,7 +194,7 @@ export default function HomePage() {
           className="px-6 sm:px-10 lg:px-14 py-20 sm:py-28 lg:py-32"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-            <MotionReveal variant="left" className="lg:col-span-4 space-y-5">
+            <MotionReveal variant="left" className="lg:col-span-4" innerClassName="space-y-5">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 05 / FAQ
               </p>
@@ -214,7 +209,7 @@ export default function HomePage() {
               </p>
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="block text-[15px] font-medium text-[var(--color-bone)] underline underline-offset-4 hover:text-[var(--color-brass)] break-all"
+                className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--color-bone)] underline underline-offset-4 hover:text-[var(--color-brass)] break-all"
               >
                 {PROFILE.email}
               </a>
@@ -226,7 +221,6 @@ export default function HomePage() {
           </div>
         </LayeredSection>
 
-        {/* Layer 7: Clean Focused CTA */}
         <LayeredSection
           ariaLabelledBy="cta-heading"
           index={7}
@@ -244,7 +238,7 @@ export default function HomePage() {
                 id="cta-heading"
                 className="font-display font-extrabold text-[clamp(3.2rem,7.2vw,6.2rem)] text-[var(--color-bone)]"
               >
-                Let&apos;s build something real<span className="brass-dot">.</span>
+                Ship your next product<span className="brass-dot">.</span>
               </h2>
             </MotionReveal>
             <MotionReveal variant="lift" delayMs={130}>
@@ -259,7 +253,7 @@ export default function HomePage() {
                   Start a project
                 </Link>
                 <Link href="/work" className="btn-outline">
-                  Browse all work
+                  View all work
                 </Link>
               </div>
             </MotionReveal>
