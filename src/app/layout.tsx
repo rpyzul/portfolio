@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   title: 'Arif Izzul | AI Product Builder',
   description:
     'Real problems, shipped fast. Arif Izzul turns business bottlenecks into working web, Android, and 3D products.',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: 'Arif Izzul | AI Product Builder',
     description:
@@ -22,6 +25,21 @@ export const metadata: Metadata = {
     url: 'https://rifizul.xyz',
     siteName: 'Arif Izzul',
     type: 'website',
+    images: [
+      {
+        url: '/images/pundia.png',
+        width: 1024,
+        height: 640,
+        alt: 'Pundia flagship product built by Arif Izzul',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Arif Izzul | AI Product Builder',
+    description:
+      'Real problems, shipped fast. Selected work: Pundia, Sanding, and Wiro Rakindo.',
+    images: ['/images/pundia.png'],
   },
 };
 

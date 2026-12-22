@@ -8,6 +8,22 @@ export const metadata: Metadata = {
   title: 'About | Arif Izzul',
   description:
     'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+  alternates: {
+    canonical: '/about',
+  },
+  openGraph: {
+    title: 'About | Arif Izzul',
+    description:
+      'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+    url: 'https://rifizul.xyz/about',
+    type: 'profile',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'About | Arif Izzul',
+    description:
+      'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+  },
 };
 
 const CORE_STACK = [
@@ -22,8 +38,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-[var(--color-void)] text-[var(--color-bone)] flex flex-col">
       <SiteHeader />
 
-      <main className="w-full flex-1">
-        {/* Hero */}
+      <main id="main-content" className="w-full flex-1">
         <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24 editorial-guides">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[var(--color-hairline)] pb-14">
             <div className="lg:col-span-8 space-y-5">
@@ -43,9 +58,9 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-14">
             <div className="lg:col-span-4">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
+              <h2 className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
                 Background
-              </p>
+              </h2>
             </div>
             <div className="lg:col-span-8 space-y-6">
               <p className="text-[20px] sm:text-[24px] leading-[1.45] text-[var(--color-bone)]">
@@ -68,7 +83,6 @@ export default function AboutPage() {
 
         <hr className="editorial-rule" />
 
-        {/* Timeline */}
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
             Track so far<span className="brass-dot">.</span>
@@ -95,7 +109,6 @@ export default function AboutPage() {
 
         <hr className="editorial-rule" />
 
-        {/* Principles */}
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
             How I work<span className="brass-dot">.</span>
@@ -122,7 +135,6 @@ export default function AboutPage() {
 
         <hr className="editorial-rule" />
 
-        {/* Practical Stack */}
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-10">
           <h2 className="font-display font-bold text-[clamp(2.5rem,4.8vw,4rem)] text-[var(--color-bone)]">
             Tools I ship with<span className="brass-dot">.</span>

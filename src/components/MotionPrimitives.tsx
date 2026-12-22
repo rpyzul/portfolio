@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
 
 function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
   const ref = useRef<T | null>(null);
@@ -17,7 +18,7 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
     }
 
     const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 1.02) {
+    if (rect.top < window.innerHeight * 1.04) {
       setVisible(true);
       return;
     }
@@ -32,7 +33,7 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
           }
         }
       },
-      { threshold: 0.06, rootMargin },
+      { threshold: 0.01, rootMargin },
     );
 
     observer.observe(node);
@@ -42,28 +43,32 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
   return { ref, visible };
 }
 
+// Observe an unclipped outer wrapper so clip-path mask animations still fire IntersectionObserver in Chromium.
 export function MotionReveal({
   children,
   variant = 'lift',
   delayMs = 0,
   className = '',
+  innerClassName = '',
 }: {
   children: ReactNode;
   variant?: 'lift' | 'mask' | 'scale' | 'left' | 'right';
   delayMs?: number;
   className?: string;
+  innerClassName?: string;
 }) {
   const { ref, visible } = useInViewOnce<HTMLDivElement>();
 
   return (
-    <div
-      ref={ref}
-      data-motion={variant}
-      data-visible={visible ? 'true' : 'false'}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`motion-reveal ${className}`}
-    >
-      {children}
+    <div ref={ref} className={className}>
+      <div
+        data-motion={variant}
+        data-visible={visible ? 'true' : 'false'}
+        style={{ transitionDelay: `${delayMs}ms` }}
+        className={`motion-reveal ${innerClassName}`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -87,9 +92,6 @@ export function EditorialRule() {
   );
 }
 
-/**
- * Direct-DOM smoothed parallax layer (ZERO React setState on scroll).
- */
 export function ParallaxLayer({
   children,
   offset = 24,
@@ -103,9 +105,31 @@ export function ParallaxLayer({
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let targetShift = 0;
     let smoothShift = 0;
     let rafId = 0;
+
+    function tick() {
+      rafId = 0;
+      smoothShift += (targetShift - smoothShift) * 0.1;
+      const settled = Math.abs(targetShift - smoothShift) < 0.05;
+      if (settled) smoothShift = targetShift;
+
+      if (ref.current) {
+        ref.current.style.transform = `translate3d(0, ${smoothShift.toFixed(2)}px, 0)`;
+      }
+
+      if (!settled) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function schedule() {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
 
     function measure() {
       const node = ref.current;
@@ -115,31 +139,22 @@ export function ParallaxLayer({
       const center = rect.top + rect.height * 0.5;
       const normalized = Math.max(-1, Math.min(1, (center - viewportH * 0.5) / viewportH));
       targetShift = normalized * offset;
-    }
-
-    function tick() {
-      smoothShift += (targetShift - smoothShift) * 0.1;
-      if (Math.abs(targetShift - smoothShift) < 0.05) smoothShift = targetShift;
-      if (ref.current) {
-        ref.current.style.transform = `translate3d(0, ${smoothShift.toFixed(2)}px, 0)`;
-      }
-      rafId = requestAnimationFrame(tick);
+      schedule();
     }
 
     measure();
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    const unsubScroll = subscribeScroll(measure);
+    const unsubResize = subscribeResize(measure);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unsubScroll();
+      unsubResize();
     };
   }, [offset]);
 
   return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );
