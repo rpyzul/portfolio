@@ -150,15 +150,17 @@ export function CapabilitiesList() {
               </button>
 
               {isActive ? (
-                <div className="relative z-10 flex items-center justify-between gap-4 px-3 sm:px-5 pb-6 lg:pl-[calc(50%+1.75rem)]">
-                  <Link
-                    href={`/work/${item.relatedSlug}`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-brass)] underline underline-offset-4 hover:text-[var(--color-bone)] transition-colors"
-                  >
-                    Inspect related case study →
-                  </Link>
-                  <div className="sm:hidden -mr-2">
-                    <CapabilityVector index={idx} isActive />
+                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-8 px-3 sm:px-5 pb-6 sm:pr-40 lg:pr-48">
+                  <div className="lg:col-start-7 lg:col-span-6 flex items-center justify-between gap-4">
+                    <Link
+                      href={`/work/${item.relatedSlug}`}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-brass)] underline underline-offset-4 hover:text-[var(--color-bone)] transition-colors"
+                    >
+                      Inspect related case study →
+                    </Link>
+                    <div className="sm:hidden -mr-2">
+                      <CapabilityVector index={idx} isActive />
+                    </div>
                   </div>
                 </div>
               ) : null}
