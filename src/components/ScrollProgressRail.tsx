@@ -1,42 +1,58 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
 
-/**
- * Direct-DOM lerped scroll progress rail (ZERO React re-renders on scroll).
- */
 export function ScrollProgressRail() {
   const barRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let target = 0;
     let smooth = 0;
     let rafId = 0;
+
+    function render(value: number) {
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${value.toFixed(4)})`;
+      }
+    }
+
+    function tick() {
+      rafId = 0;
+      smooth += (target - smooth) * 0.14;
+      const settled = Math.abs(target - smooth) < 0.0005;
+      if (settled) smooth = target;
+      render(smooth);
+      if (!settled) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
 
     function measure() {
       const scrollTop = window.scrollY;
       const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       target = Math.min(1, Math.max(0, scrollTop / docHeight));
-    }
 
-    function tick() {
-      smooth += (target - smooth) * 0.14;
-      if (Math.abs(target - smooth) < 0.0005) smooth = target;
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${smooth.toFixed(4)})`;
+      if (reduced) {
+        smooth = target;
+        render(smooth);
+        return;
       }
-      rafId = requestAnimationFrame(tick);
+
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     }
 
     measure();
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    const unsubScroll = subscribeScroll(measure);
+    const unsubResize = subscribeResize(measure);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unsubScroll();
+      unsubResize();
     };
   }, []);
 
@@ -47,7 +63,7 @@ export function ScrollProgressRail() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-[var(--color-brass)] will-change-transform"
+        className="h-full w-full origin-left bg-[var(--color-brass)]"
         style={{ transform: 'scaleX(0)' }}
       />
     </div>
