@@ -32,17 +32,17 @@ All audits, code changes, UI polish, copy edits, and QA checks on this repositor
 
 ## 3. Conditional Skill Routing & Conflict Resolution (Zero Overlap)
 
-Skills live in `.agents/skills/` and load **conditionally** based on the surface you touch. Follow this strict authority hierarchy:
+Skills are installed globally in OpenCode (`~/.config/opencode/skills/<skill>/SKILL.md`) and load **conditionally** based on the surface you touch. Follow this strict authority hierarchy:
 
 1. **Highest Authority (Always Wins):** This `AGENTS.md` and verified factual data in `src/data/projects.ts`. No general skill may override locked brand colors, self-hosted fonts, or factual project details.
 2. **Conditional Routing Table:**
 
 | Work Surface / Task | Required Conditional Skill(s) to Load |
 | :--- | :--- |
-| Debugging bugs, regressions, planning multi-step fixes, writing tests, or final completion claims | `.agents/skills/superpowers/SKILL.md` (`systematic-debugging`, `test-driven-development`, `writing-plans`, `executing-plans`, `verification-before-completion`) |
-| Visual hierarchy, layout craft, motion polish, UI critique, or design audit | `.agents/skills/impeccable/SKILL.md` |
-| Any UI, web page, copywriting, mobile layout, accessibility, contrast, or code comment audit/edit | `.agents/skills/antislop/SKILL.md` + matching module(s): `antislop-ui`, `antislop-copywriting`, `antislop-human` (includes `contrast-check.py`), `antislop-layoutmobile`, `antislop-code`. *(Default mode for unattended cloud audits: apply `during` on edits and full `after` audit on verification; skip for pure non-UI/test-only work except `antislop-code`.)* |
-| React 19 / Next.js 15 performance, bundle size, Server/Client boundaries, hydration, scroll/rAF re-renders | `.agents/skills/react-best-practices/SKILL.md` |
+| Debugging bugs, regressions, planning multi-step fixes, writing tests, or final completion claims | `superpowers` skill (`playbooks/systematic-debugging/SKILL.md`, `playbooks/test-driven-development/SKILL.md`, `playbooks/writing-plans/SKILL.md`, `playbooks/executing-plans/SKILL.md`, `playbooks/verification-before-completion/SKILL.md`) |
+| Visual hierarchy, layout craft, motion polish, UI critique, or design audit | `impeccable` skill |
+| Any UI, web page, copywriting, mobile layout, accessibility, contrast, or code comment audit/edit | `antislop` skill + matching module(s): `antislop-ui`, `antislop-copywriting`, `antislop-human` (includes `contrast-check.py`), `antislop-layoutmobile`, `antislop-code`. *(Default mode for unattended cloud audits: apply `during` on edits and full `after` audit on verification; skip for pure non-UI/test-only work except `antislop-code`.)* |
+| React 19 / Next.js 15 performance, bundle size, Server/Client boundaries, hydration, scroll/rAF re-renders | `react-best-practices` skill |
 
 ---
 
@@ -63,7 +63,7 @@ Never claim an audit or fix is complete without fresh command & browser evidence
    - Verify all routes (`/`, `/work`, `/work/pundia`, `/work/sanding`, `/work/wiro-rakindo`, `/pundia`, `/about`, `/start`) and interactive flows (`LayeredDeck` scroll, `SplitMenuDrawer` open/close/Escape/focus, `WorkFilterGrid`, `FaqAccordion`, `ProjectBriefBuilder`, `CopyEmailButton`, external links).
    - Required thresholds: `0 console.error`, `0 pageerror`, `0` unexpected `4xx`/`5xx` requests, `0` broken images (`naturalWidth > 0`), `0px` horizontal overflow (`scrollWidth <= clientWidth`), interactive tap targets `>= 44x44px` on mobile, and inspected desktop + mobile screenshots.
 3. **Skill Compliance Proof:**
-   - Report which conditional skills from `.agents/skills/` were loaded for each area, including `antislop` Delivery Gate / contrast verification results and `superpowers` fresh verification evidence.
+   - Report which conditional skills from `~/.config/opencode/skills/` were loaded for each area, including `antislop` Delivery Gate / contrast verification results and `superpowers` fresh verification evidence.
 4. **Git Hygiene & Safety:**
    - Conventional Commits in English (`fix(...)`, `refactor(...)`, `style(...)`, `test(...)`, `chore(...)`).
    - Never commit `.env*`, build outputs, or debug dumps.
