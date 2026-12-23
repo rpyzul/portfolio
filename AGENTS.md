@@ -43,6 +43,9 @@ Skills are installed globally in OpenCode (`~/.config/opencode/skills/<skill>/SK
 | Visual hierarchy, layout craft, motion polish, UI critique, or design audit | `impeccable` skill |
 | Any UI, web page, copywriting, mobile layout, accessibility, contrast, or code comment audit/edit | `antislop` skill + matching module(s): `antislop-ui`, `antislop-copywriting`, `antislop-human` (includes `contrast-check.py`), `antislop-layoutmobile`, `antislop-code`. *(Default mode for unattended cloud audits: apply `during` on edits and full `after` audit on verification; skip for pure non-UI/test-only work except `antislop-code`.)* |
 | React 19 / Next.js 15 performance, bundle size, Server/Client boundaries, hydration, scroll/rAF re-renders | `react-best-practices` skill |
+| Web motion, animation choreography, gestures, or mobile-native touch polish | `animate`, `choreograph`, `gestures`, `apple-design`, `emil-design-eng`, `mobile-native` (as applicable) |
+| Animation review/audit, jank, interruption bugs, layout shift, or worst-case UI data | `review-animations` (explicit invocation), `improve-animations`, `animation-performance`, `interrupt-ui`, `fix-layout-shift`, `break-ui` |
+| UI reference research, variant exploration, or frontend library selection | `ui-research`, `prototype` (explicit), `pick-ui-library` (explicit), `animation-vocabulary`, `ask-emil` (explicit router) |
 
 ---
 
