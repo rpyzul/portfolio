@@ -7,13 +7,11 @@ import { damp, frameDelta } from '@/lib/motion';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 
 const DEPTH_LAMBDA = 7.6;
-const WATERMARK_LAMBDA = 6.3;
 
 interface LayeredSectionProps {
   id?: string;
   ariaLabelledBy?: string;
   index: number;
-  watermark?: string;
   surface?: 'void' | 'charcoal' | 'obsidian' | 'slate';
   children: ReactNode;
   className?: string;
@@ -30,7 +28,6 @@ export function LayeredSection({
   id,
   ariaLabelledBy,
   index,
-  watermark,
   surface = 'void',
   children,
   className = '',
@@ -38,7 +35,6 @@ export function LayeredSection({
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const watermarkRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
   const [stickyTop, setStickyTop] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -46,8 +42,6 @@ export function LayeredSection({
   useEffect(() => {
     let targetDepth = 0;
     let smoothDepth = 0;
-    let targetWatermark = 0;
-    let smoothWatermark = 0;
     let lastTs = 0;
     let rafId = 0;
 
@@ -65,26 +59,20 @@ export function LayeredSection({
       const dt = frameDelta(now, lastTs);
       lastTs = now;
       smoothDepth = damp(smoothDepth, targetDepth, DEPTH_LAMBDA, dt);
-      smoothWatermark = damp(smoothWatermark, targetWatermark, WATERMARK_LAMBDA, dt);
 
       const depthSettled = Math.abs(targetDepth - smoothDepth) < 0.0005;
-      const watermarkSettled = Math.abs(targetWatermark - smoothWatermark) < 0.05;
       if (depthSettled) smoothDepth = targetDepth;
-      if (watermarkSettled) smoothWatermark = targetWatermark;
 
       if (contentRef.current) {
         const scale = 1 - smoothDepth * 0.05;
         const y = smoothDepth * -28;
         contentRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
-      if (watermarkRef.current) {
-        watermarkRef.current.style.transform = `translate3d(0, ${smoothWatermark.toFixed(2)}px, 0)`;
-      }
       if (veilRef.current) {
         veilRef.current.style.opacity = (smoothDepth * 0.55).toFixed(3);
       }
 
-      if (!depthSettled || !watermarkSettled) {
+      if (!depthSettled) {
         rafId = window.requestAnimationFrame(tick);
       }
     }
@@ -97,7 +85,6 @@ export function LayeredSection({
 
     function clearMotionStyles() {
       if (contentRef.current) contentRef.current.style.transform = '';
-      if (watermarkRef.current) watermarkRef.current.style.transform = '';
       if (veilRef.current) veilRef.current.style.opacity = '0';
     }
 
@@ -107,10 +94,6 @@ export function LayeredSection({
       if (!node) return;
       const vh = window.innerHeight || 1;
       const next = findNextLayeredSection(node);
-
-      const rect = node.getBoundingClientRect();
-      const centerNorm = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
-      targetWatermark = centerNorm * -58;
 
       if (next) {
         const nextTop = next.getBoundingClientRect().top;
@@ -201,26 +184,6 @@ export function LayeredSection({
         }}
         className={`${SURFACE_CLASS[surface]} border-t border-[var(--color-hairline-strong)] shadow-[0_-24px_64px_rgba(0,0,0,0.85)] overflow-x-clip`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-between"
-        >
-          <span className="h-[2px] w-24 sm:w-36 bg-[var(--color-brass)]" />
-          <span className="h-[1px] w-12 sm:w-20 bg-[var(--color-hairline-strong)]" />
-        </div>
-
-        {watermark ? (
-          <div
-            ref={watermarkRef}
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute right-4 sm:right-10 lg:right-14 top-6 sm:top-8 z-0"
-          >
-            <span className="font-display font-extrabold leading-none text-[var(--color-bone)]/[0.045] text-[clamp(7rem,22vw,18rem)]">
-              {watermark}
-            </span>
-          </div>
-        ) : null}
-
         <div ref={contentRef} className={`relative z-10 origin-top ${className}`}>
           {children}
         </div>

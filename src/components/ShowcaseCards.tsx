@@ -146,7 +146,6 @@ function CompactProjectCard({
                 <h3 className="font-display text-[38px] leading-none text-[var(--color-bone)] transition-[color,translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-[var(--color-brass)]">
                   <Link href={project.caseStudyPath} className="inline-flex min-h-[44px] items-center">
                     {project.name}
-                    <span className="brass-dot">.</span>
                   </Link>
                 </h3>
                 <span className="font-mono-meta text-[11px] uppercase tracking-[0.12em] text-[var(--color-ash)]">
@@ -162,12 +161,9 @@ function CompactProjectCard({
           <div className="relative z-10 flex items-center justify-between gap-3 border-t border-[var(--color-hairline)] px-5 sm:px-6 py-2.5 text-[12px] font-mono-meta uppercase tracking-[0.1em]">
             <Link
               href={project.caseStudyPath}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 text-[var(--color-brass)] transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1 hover:underline underline-offset-4"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center text-[var(--color-brass)] hover:underline underline-offset-4"
             >
-              <span>Case study</span>
-              <span aria-hidden="true" className="transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1">
-                →
-              </span>
+              Case study
             </Link>
             <a
               href={project.liveUrl}
@@ -175,7 +171,7 @@ function CompactProjectCard({
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] min-w-[44px] items-center text-[var(--color-ash)] hover:text-[var(--color-bone)] transition-colors"
             >
-              Live site ↗
+              Live site
             </a>
           </div>
         </article>

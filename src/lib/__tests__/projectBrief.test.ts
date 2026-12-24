@@ -53,7 +53,7 @@ describe('Project brief helper', () => {
     const text = formatProjectBrief({
       projectType: PROJECT_TYPES[1],
       timeline: TIMELINES[1],
-      selectedAreas: ['Product spec & scope', 'AI API integration'],
+      selectedAreas: ['Product spec & scope', 'Testing & release'],
       name: 'Maya',
       email: 'maya@acme.co',
       notes: 'Building a customer ops portal.',
@@ -61,7 +61,7 @@ describe('Project brief helper', () => {
 
     expect(text).toContain('Type: MVP Web App Build');
     expect(text).toContain('Timeline: 1 month');
-    expect(text).toContain('Focus areas: Product spec & scope, AI API integration');
+    expect(text).toContain('Focus areas: Product spec & scope, Testing & release');
     expect(text).toContain('Name: Maya');
     expect(text).toContain('Building a customer ops portal.');
 

@@ -7,39 +7,46 @@ import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import { Analytics } from '@vercel/analytics/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#050505',
+  colorScheme: 'dark',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://rifizul.xyz'),
-  title: 'Arif Izzul | AI Product Builder',
+  title: 'Arif Izzul | Product Designer',
   description:
-    'Real problems, shipped fast. Arif Izzul turns business bottlenecks into working web, Android, and 3D products.',
+    'Product designer turning business problems into working web, Android, and 3D products.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Arif Izzul | AI Product Builder',
+    title: 'Arif Izzul | Product Designer',
     description:
-      'Real problems, shipped fast. Selected work: Pundia, Sanding, and Wiro Rakindo.',
+      'Product designer turning business problems into working web, Android, and 3D products. Selected work: Pundia, Sanding, and Wiro Rakindo.',
     url: 'https://rifizul.xyz',
     siteName: 'Arif Izzul',
     type: 'website',
     images: [
       {
-        url: '/images/pundia.png',
-        width: 1024,
-        height: 640,
-        alt: 'Pundia flagship product built by Arif Izzul',
+        url: '/images/og-home.png',
+        width: 1200,
+        height: 630,
+        alt: 'Arif Izzul, Product Designer: Idea to launch',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Arif Izzul | AI Product Builder',
+    title: 'Arif Izzul | Product Designer',
     description:
-      'Real problems, shipped fast. Selected work: Pundia, Sanding, and Wiro Rakindo.',
-    images: ['/images/pundia.png'],
+      'Product designer turning business problems into working web, Android, and 3D products. Selected work: Pundia, Sanding, and Wiro Rakindo.',
+    images: ['/images/og-home.png'],
   },
 };
 

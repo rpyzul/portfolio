@@ -10,7 +10,7 @@ All audits, code changes, UI polish, copy edits, and QA checks on this repositor
 
 ## 1. Locked Identity & Factual Guardrails (Anti-Fabrication)
 
-- **Owner & Role:** Arif Izzul (`AI Product Builder`), based in Indonesia (`UTC+7`), open to global remote roles and focused MVP builds. Background: UI/UX design (`2022-2025`) + B2B retail supply operations.
+- **Owner & Role:** Arif Izzul (`Product Designer`), based in Indonesia (`UTC+7`), open to global remote roles and focused MVP builds. Background: UI/UX design (`2022-2025`) + B2B retail supply operations. AI is a working tool, not the headline.
 - **Canonical Domain & Contact:** `https://rifizul.xyz`, email `arifizzulmujahid@gmail.com`, verified profiles in `src/data/projects.ts` (`LinkedIn`, `Upwork`, `Contra`, `X`, `GitHub`).
 - **3 Locked Flagship Projects (Do Not Invent Extra Projects or Fake Metrics):**
   1. **Pundia** (`https://pundia.my.id`, `/work/pundia` + `/pundia` redirect): Offline-first Android bookkeeping app (`React 19`, `TypeScript`, `Tailwind CSS v4`, `Capacitor 9`, `Dexie/IndexedDB`, 4 custom Java plugins, `143/143` Vitest across 20 suites, private beta tested with real shop owners via WhatsApp).

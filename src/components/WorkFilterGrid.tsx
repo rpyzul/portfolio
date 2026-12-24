@@ -40,7 +40,7 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
           aria-live="polite"
           className="ml-auto font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-ash)]"
         >
-          Showing {visible.length} of {projects.length}
+          {visible.length} {visible.length === 1 ? 'project' : 'projects'}
         </span>
       </div>
 
@@ -84,7 +84,6 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
                 </p>
                 <h2 className="font-display font-bold text-[clamp(2.6rem,4.6vw,4.1rem)] text-[var(--color-bone)]">
                   {project.name}
-                  <span className="brass-dot">.</span>
                 </h2>
                 <p className="text-[17px] leading-[1.55] text-[var(--color-bone)]/90">
                   {project.headline}

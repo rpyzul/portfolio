@@ -26,9 +26,54 @@ export function ProjectBriefBuilder() {
   const [errorField, setErrorField] = useState<'name' | 'email' | 'notes' | undefined>();
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
 
   const summaryRef = useRef<HTMLElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const notesInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem('arif-brief-draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw) as {
+        projectType?: string;
+        timeline?: string;
+        selectedAreas?: string[];
+        name?: string;
+        email?: string;
+        notes?: string;
+      };
+      if (draft.projectType && PROJECT_TYPES.includes(draft.projectType as (typeof PROJECT_TYPES)[number])) {
+        setProjectType(draft.projectType);
+      }
+      if (draft.timeline && TIMELINES.includes(draft.timeline as (typeof TIMELINES)[number])) {
+        setTimeline(draft.timeline);
+      }
+      if (Array.isArray(draft.selectedAreas)) {
+        setSelectedAreas(draft.selectedAreas.filter((area) => FOCUS_AREAS.includes(area as (typeof FOCUS_AREAS)[number])));
+      }
+      if (typeof draft.name === 'string') setName(draft.name);
+      if (typeof draft.email === 'string') setEmail(draft.email);
+      if (typeof draft.notes === 'string') setNotes(draft.notes);
+      setDraftRestored(true);
+    } catch {
+      // Ignore unreadable drafts; the form still works without saved state.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        'arif-brief-draft',
+        JSON.stringify({ projectType, timeline, selectedAreas, name, email, notes }),
+      );
+    } catch {
+      // Storage may be unavailable in private mode; keep the form usable.
+    }
+  }, [projectType, timeline, selectedAreas, name, email, notes]);
 
   useEffect(() => {
     return () => {
@@ -78,6 +123,9 @@ export function ProjectBriefBuilder() {
     if (!validation.valid) {
       setError(validation.error);
       setErrorField(validation.field);
+      if (validation.field === 'name') nameInputRef.current?.focus();
+      if (validation.field === 'email') emailInputRef.current?.focus();
+      if (validation.field === 'notes') notesInputRef.current?.focus();
       return;
     }
 
@@ -123,7 +171,7 @@ export function ProjectBriefBuilder() {
       <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-12">
         <fieldset className="space-y-4">
           <legend className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-            01 / What are we working on?
+            01 / Project type
           </legend>
           <div className="flex flex-wrap gap-2.5 pt-2">
             {PROJECT_TYPES.map((option) => {
@@ -149,7 +197,7 @@ export function ProjectBriefBuilder() {
 
         <fieldset className="space-y-4 border-t border-[var(--color-hairline)] pt-10">
           <legend className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-            02 / Select focus areas
+            02 / Focus areas
           </legend>
           <div className="flex flex-wrap gap-2.5 pt-2">
             {FOCUS_AREAS.map((area) => {
@@ -175,7 +223,7 @@ export function ProjectBriefBuilder() {
 
         <fieldset className="space-y-4 border-t border-[var(--color-hairline)] pt-10">
           <legend className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-            03 / Target timeline
+            03 / Timeline
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
             {TIMELINES.map((option) => {
@@ -210,6 +258,7 @@ export function ProjectBriefBuilder() {
                 Your name
               </label>
               <input
+                ref={nameInputRef}
                 id="brief-name"
                 type="text"
                 required
@@ -228,6 +277,7 @@ export function ProjectBriefBuilder() {
                 Email address
               </label>
               <input
+                ref={emailInputRef}
                 id="brief-email"
                 type="email"
                 required
@@ -247,6 +297,7 @@ export function ProjectBriefBuilder() {
               Short note about the product or role
             </label>
             <textarea
+              ref={notesInputRef}
               id="brief-notes"
               rows={5}
               required
@@ -271,15 +322,14 @@ export function ProjectBriefBuilder() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button type="submit" className="btn-brass">
-              Prepare brief to send
+              Prepare brief
             </button>
             <button
               type="button"
               onClick={handleCopyBrief}
-              aria-live="polite"
               className="btn-outline"
             >
-              {copied ? 'Brief copied' : 'Copy brief text'}
+              {copied ? 'Brief copied' : 'Copy text'}
             </button>
           </div>
         </div>
@@ -287,17 +337,21 @@ export function ProjectBriefBuilder() {
 
       <aside
         ref={summaryRef}
-        aria-live="polite"
         className="lg:col-span-5 lg:sticky lg:top-28 scroll-mt-24 space-y-6 border border-[var(--color-control-border)] bg-[var(--color-surface)] p-6 sm:p-8"
       >
         <div className="flex items-baseline justify-between border-b border-[var(--color-hairline)] pb-4">
           <h2 className="font-display text-[36px] text-[var(--color-bone)]">
-            Your brief<span className="brass-dot">.</span>
+            Your brief
           </h2>
           <span className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--color-brass)]">
-            Live summary
+            Summary
           </span>
         </div>
+
+        <p aria-live="polite" className="sr-only">
+          {draftRestored ? 'Draft restored. ' : ''}
+          Type: {projectType}. Timeline: {timeline}.
+        </p>
 
         <dl className="space-y-4 text-[14px]">
           <div className="space-y-1">

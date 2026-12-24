@@ -1,4 +1,4 @@
-# Arif Izzul - AI Product Builder Portfolio
+# Arif Izzul - Product Designer Portfolio
 
 **Live Site:** https://rifizul.xyz
 

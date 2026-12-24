@@ -9,25 +9,24 @@ export default function NotFound() {
 
       <main
         id="main-content"
-        className="w-full flex-1 px-6 sm:px-10 lg:px-14 pt-32 sm:pt-40 pb-24 flex flex-col justify-center editorial-guides"
+        className="w-full flex-1 px-6 sm:px-10 lg:px-14 pt-32 sm:pt-40 pb-24 flex flex-col justify-center"
       >
         <div className="max-w-[680px] space-y-6">
           <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-            404 / Page not found
+            404
           </p>
           <h1 className="font-display font-extrabold text-[clamp(3.2rem,8vw,6.4rem)] text-[var(--color-bone)]">
-            That route does not exist<span className="brass-dot">.</span>
+            Page not found
           </h1>
           <p className="max-w-[520px] text-[16px] sm:text-[17px] leading-[1.65] text-[var(--color-ash)]">
-            The page you requested may have moved or the URL may have a typo. Return home or browse
-            the three shipped products directly.
+            This page does not exist or has moved. Go home or view work.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link href="/" className="btn-brass">
               Back home
             </Link>
             <Link href="/work" className="btn-outline">
-              View live work
+              View work
             </Link>
           </div>
         </div>

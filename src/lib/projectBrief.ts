@@ -3,7 +3,7 @@ export const PROJECT_TYPES = [
   'MVP Web App Build',
   'Product Redesign & UX',
   '3D / Interactive Storefront',
-  'AI Feature / Workflow',
+  'Product delivery & QA',
 ] as const;
 
 export const FOCUS_AREAS = [
@@ -11,7 +11,7 @@ export const FOCUS_AREAS = [
   'UI/UX interface',
   'Frontend / Next.js',
   'Backend / Supabase',
-  'AI API integration',
+  'Testing & release',
   'Android / Offline-first',
   'Automated testing',
 ] as const;

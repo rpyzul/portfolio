@@ -72,13 +72,13 @@ interface SocialLink {
 export const PROFILE = {
   name: 'Arif Izzul',
   monogram: 'AI',
-  role: 'AI Product Builder',
+  role: 'Product Designer',
   location: 'Indonesia (UTC+7)',
-  availability: 'Open to Global Remote',
+  availability: 'Available for remote work',
   email: 'arifizzulmujahid@gmail.com',
-  bio: 'With a background in UI/UX design (2022-2025) and B2B retail, I use AI workflows to go from idea and spec to live web and Android products.',
+  bio: 'Product designer with a background in UI/UX design (2022-2025) and B2B retail. I take ideas and business problems from scope to live web and Android products.',
   longBio:
-    'Most builders either design screens that never ship or write code that misses how customers actually behave. Running a B2B retail supply business while designing digital interfaces from 2022 to 2025 taught me to sit in the middle: talk to real users, write a tight scope, build the working product, and test it on actual phones before calling it done.',
+    'From 2022 to 2025 I designed digital interfaces while running a B2B retail supply business. Working with shop owners and buyers taught me to cover the whole path: talk to users, write a short spec, design the interface, build it, and test it on shop phones.',
 } as const;
 
 export const SOCIAL_LINKS: SocialLink[] = [
@@ -101,42 +101,42 @@ export const PROJECTS: PortfolioProject[] = [
     year: '2026',
     category: 'Android App & Voice POS',
     filterGroup: 'Android',
-    headline: 'Bookkeeping built for how small shops actually work.',
+    headline: 'Offline bookkeeping for small shops.',
     summary:
-      'An offline-first cash, stock, and customer credit app built for small shop owners in Indonesia.',
+      'An offline-first cash, stock, and customer credit app for small shop owners in Indonesia.',
     problem:
-      'Small shop owners quit typical accounting apps within days because of confusing accounting terms, slow form typing during rush hours, and unreliable mobile internet.',
+      'Small shop owners quit typical accounting apps because of confusing terms, slow data entry during rush hours, and unreliable mobile internet.',
     solution:
-      'Pundia keeps everything local on the device first, replaces repetitive typing with a WhatsApp-style press-and-hold voice gesture (PundiAssist), and backs up data directly to the owner’s personal Google Drive.',
+      'Pundia keeps data on the phone first, adds press-and-hold voice entry (PundiAssist) for fast logging, and backs up to the owner’s Google Drive.',
     outcomes: [
-      'Press-and-hold voice entry and personal Google Drive backup designed for busy counter hours.',
-      'Field-tested with real shop owners via WhatsApp and protected by 143 automated checks.',
+      'Voice entry and Google Drive backup designed for busy counter hours.',
+      'Field-tested with shop owners via WhatsApp and covered by 143 automated checks.',
     ],
     stack: ['React 19', 'TypeScript', 'Tailwind CSS v4', 'Capacitor 9', 'Dexie / IndexedDB', 'Java Plugins'],
     decisions: [
       {
-        title: 'Voice entry made for busy counters',
-        body: 'Shop owners already send WhatsApp voice notes every day. PundiAssist borrows that press-and-hold gesture so logging sales or expenses takes seconds instead of tapping through forms.',
+        title: 'Voice entry for busy counters',
+        body: 'Shop owners already use WhatsApp voice notes. PundiAssist borrows that press-and-hold gesture so logging a sale takes seconds.',
       },
       {
-        title: 'Works completely offline first',
-        body: 'Small kiosks deal with unstable mobile data. Every sale, stock change, and customer credit entry saves instantly on the phone without waiting for a server.',
+        title: 'Offline-first storage',
+        body: 'Every sale, stock change, and credit entry saves on the phone without waiting for a server.',
       },
       {
         title: 'User-owned Google Drive backup',
-        body: 'When a phone is lost or upgraded, owners restore their data directly from their own Google Drive account without paying for a mandatory cloud subscription.',
+        body: 'Owners restore from their own Google Drive after a phone is lost or upgraded. No mandatory cloud subscription.',
       },
       {
-        title: 'Clear language and safe releases',
-        body: 'Built for owners ages 30 to 55+ with plain everyday wording and comfortable text sizes. 143 automated checks guard critical screens and copy before every Android build.',
+        title: 'Plain language and tested releases',
+        body: 'Written for owners aged 30 to 55+, with everyday wording and larger text. 143 automated checks guard screens and copy before every build.',
       },
     ],
     technicalSnapshot: [
-      { label: 'Platform', value: 'Android (Capacitor 9) + Web Site (pundia.my.id)' },
+      { label: 'Platform', value: 'Android (Capacitor 9) + Website (pundia.my.id)' },
       { label: 'Core Stack', value: 'React 19, TypeScript, Tailwind CSS v4, Dexie / IndexedDB' },
       { label: 'Native Layer', value: '4 custom Java plugins (voice, Drive OAuth, biometrics, system UI)' },
       { label: 'Testing & CI', value: '143/143 Vitest tests across 20 suites + GitHub Actions APK/AAB builds' },
-      { label: 'Stage', value: 'Private beta tested with real shop owners via WhatsApp' },
+      { label: 'Stage', value: 'Private beta tested with shop owners via WhatsApp' },
     ],
     imageSrc: '/images/pundia.png',
     imageAlt: 'Pundia website showing voice entry card, mobile cash ledger, and WhatsApp receipt preview',
@@ -151,39 +151,39 @@ export const PROJECTS: PortfolioProject[] = [
     year: '2026',
     category: 'Web Platform',
     filterGroup: 'Web Platform',
-    headline: 'Try-first wedding invitations with instant live preview.',
+    headline: 'Try-first wedding invitations with live preview.',
     summary:
-      'A 6-step, no-login digital wedding invitation editor with 10 curated templates and flat pricing.',
+      'A 6-step digital wedding invitation editor with 10 templates and flat pricing. No account needed to try.',
     problem:
-      'Couples comparing digital invitation platforms often hit a login wall before seeing how their own names, photos, and event details actually look on a mobile invite.',
+      'Couples comparing invitation platforms hit a login wall before seeing how their own names, photos, and event details look on a mobile invite.',
     solution:
-      'Sanding drops the signup friction completely. Visitors step through a guided 6-step mobile editor with live preview across 10 curated templates, pay once through automated checkout, and share a privacy-first guest link.',
+      'Sanding skips signup. Couples preview 10 templates with their own details, pay once through automated checkout, and share a private guest link.',
     outcomes: [
-      'Couples build and preview on their phone before paying.',
-      'Automated online checkout, instant activation, and privacy-first guest links.',
+      'Couples preview their invitation on a phone before paying.',
+      'Automated checkout, instant activation, and private guest links.',
     ],
     stack: ['Next.js', 'TypeScript', 'Prisma', 'Supabase', 'Midtrans', 'Playwright & Vitest'],
     decisions: [
       {
         title: 'No-login try-first onboarding',
-        body: 'Couples can test all 10 templates with their real event information before creating an account or entering payment details.',
+        body: 'Couples test all 10 templates with their own event details before making an account or paying.',
       },
       {
         title: '6-step phone-first editor',
-        body: 'Broken down into focused mobile screens so busy couples can finish an invitation draft in one commute without fighting tiny desktop controls.',
+        body: 'Split into focused mobile screens so a draft can be finished on a commute.',
       },
       {
         title: 'Automated checkout and activation',
-        body: 'Midtrans payment webhooks activate invitations immediately with flat, transparent pricing instead of manual WhatsApp invoice confirmations.',
+        body: 'Midtrans webhooks activate invitations right after payment. Flat pricing, no manual invoices.',
       },
       {
-        title: 'Privacy-first guest links',
-        body: 'Supports controlled guest access and clean sharing so couples decide who can view event details and RSVP.',
+        title: 'Private guest links',
+        body: 'Couples control who can view event details and RSVP.',
       },
     ],
     technicalSnapshot: [
       { label: 'Platform', value: 'Full-stack Web Platform (sanding.web.id)' },
-      { label: 'Editor Flow', value: '6-step guided builder with 10 curated mobile-first templates' },
+      { label: 'Editor Flow', value: '6-step guided builder with 10 mobile-first templates' },
       { label: 'Data & Backend', value: 'Prisma ORM + Supabase PostgreSQL' },
       { label: 'Payments', value: 'Midtrans automated checkout with instant activation' },
       { label: 'Verification', value: 'End-to-end Playwright and unit Vitest coverage' },
@@ -201,34 +201,34 @@ export const PROJECTS: PortfolioProject[] = [
     year: '2026',
     category: '3D B2B Storefront',
     filterGroup: '3D B2B',
-    headline: 'Interactive 3D shelving config and fast B2B quotes.',
+    headline: 'Interactive 3D shelving for B2B buyers.',
     summary:
-      'An interactive retail shelving website (5+ years, 700+ deliveries) with 3D previews and a store space estimator.',
+      'A 3D product site for a retail shelving supplier (5+ years, 700+ deliveries) with rack previews and a space estimator.',
     problem:
-      'Minimarket and retail buyers struggled to picture rack heights, layouts, and color options from static PDF price lists, causing slow back-and-forth chats before every order.',
+      'Buyers could not picture rack heights, layouts, and finishes from PDF price lists, so every order meant slow back-and-forth chats.',
     solution:
-      'Built an interactive 3D storefront powered by Three.js where buyers rotate gondola racks, switch finishes, estimate room capacity, and send structured quotation requests directly to WhatsApp.',
+      'Buyers rotate 3D gondola racks, switch finishes, estimate room capacity, and send a structured quote request to WhatsApp.',
     outcomes: [
-      'Helps minimarket buyers preview rack layouts and colors online.',
-      'Turns complex B2B orders into ready-to-send WhatsApp quotation requests.',
+      'Buyers preview rack layouts and colors in the browser.',
+      'Turns complex orders into ready-to-send WhatsApp quote requests.',
     ],
     stack: ['React 19', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Interactive Estimator'],
     decisions: [
       {
-        title: 'Real-time 3D gondola preview',
-        body: 'Buyers inspect shelving geometry, dimensions, and finishes directly in the browser before requesting a factory quote.',
+        title: '3D gondola preview in the browser',
+        body: 'Buyers check geometry, dimensions, and finishes in the browser before asking for a quote.',
       },
       {
-        title: 'Space estimator for shop floors',
-        body: 'Converts rough store dimensions into practical rack counts so first-time minimarket owners avoid costly layout mistakes.',
+        title: 'Space estimator',
+        body: 'Turns rough shop dimensions into practical rack counts so first-time owners avoid layout mistakes.',
       },
       {
-        title: 'WhatsApp-native quotation flow',
-        body: 'Matches how Indonesian B2B buyers already negotiate: the estimator compiles a clear itemized summary ready to send in one tap.',
+        title: 'WhatsApp quote flow',
+        body: 'The estimator compiles a clear itemized summary ready to send in one tap.',
       },
       {
-        title: 'Grounded in real track record',
-        body: 'Pairs interactive tooling with the business’s verified operating history (5+ years, 700+ deliveries) to build immediate buyer confidence.',
+        title: 'Track record beside the tool',
+        body: 'Shows the business’s operating history (5+ years, 700+ deliveries) next to the configurator.',
       },
     ],
     technicalSnapshot: [
@@ -239,7 +239,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Track Record', value: '5+ years operating, 700+ retail deliveries completed' },
     ],
     imageSrc: '/images/wiro-rakindo.png',
-    imageAlt: 'Wiro Rakindo homepage featuring an interactive 3D gondola rack viewer and estimator',
+    imageAlt: 'Wiro Rakindo homepage with an interactive 3D gondola rack viewer and estimator',
     liveUrl: 'https://wirorakindo.com',
     liveLabel: 'Visit wirorakindo.com',
     caseStudyPath: '/work/wiro-rakindo',
@@ -251,15 +251,15 @@ export const CAPABILITIES: CapabilityItem[] = [
     index: '(1)',
     title: 'Product & Spec',
     summary:
-      'Sharp mini-specs before a single line of code: who it serves, what belongs in MVP, and how to measure whether it works.',
-    deliverables: 'Problem framing, user flows, MVP scoping, English product docs',
+      'A short spec before any code: who it serves, what belongs in the MVP, and how we know it works.',
+    deliverables: 'Problem framing, user flows, MVP scoping, product docs',
     relatedSlug: 'pundia',
   },
   {
     index: '(2)',
     title: 'Web Platforms',
     summary:
-      'Full-stack Next.js and React platforms with real databases, clean checkout flows, and responsive phone-first layouts.',
+      'Full-stack Next.js and React sites with databases, checkout flows, and phone-first layouts.',
     deliverables: 'Next.js App Router, Supabase/Prisma, payment webhooks, Vercel deploy',
     relatedSlug: 'sanding',
   },
@@ -267,7 +267,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     index: '(3)',
     title: 'Android & Offline-First',
     summary:
-      'Mobile apps built for real-world conditions: instant local persistence, voice input gestures, and user-owned cloud backups.',
+      'Mobile apps built for shop-floor conditions: local storage, voice input, and user-owned backups.',
     deliverables: 'Capacitor Android builds, IndexedDB/Dexie, native Java plugins',
     relatedSlug: 'pundia',
   },
@@ -275,17 +275,17 @@ export const CAPABILITIES: CapabilityItem[] = [
     index: '(4)',
     title: '3D & Interactive UI',
     summary:
-      'Expressive browser experiences and B2B configurators that clarify complex physical products instead of burying them in PDFs.',
-    deliverables: 'Three.js viewers, space estimators, scroll choreography, micro-interactions',
+      'Browser configurators that explain physical products instead of leaving buyers with PDFs.',
+    deliverables: 'Three.js viewers, space estimators, scroll interactions',
     relatedSlug: 'wiro-rakindo',
   },
   {
     index: '(5)',
-    title: 'AI Workflows',
+    title: 'Design & Delivery',
     summary:
-      'Practical AI features wired on the backend with structured JSON validation, fallback handling, and clear cost guardrails.',
-    deliverables: 'Gemini/LLM API routes, structured outputs, prompt evaluation, rate limits',
-    relatedSlug: 'pundia',
+      'Interface design and build in one pass, checked by automated tests and device runs before launch.',
+    deliverables: 'UI design, component systems, Vitest/Playwright checks, release builds',
+    relatedSlug: 'sanding',
   },
 ];
 
@@ -293,22 +293,22 @@ export const SYSTEM_PILLARS: SystemPillar[] = [
   {
     number: '01',
     title: 'Product',
-    body: 'Every build starts from a real operational bottleneck. I separate what ships now (MVP) from what waits for user feedback.',
-    linkLabel: 'See how I scope',
+    body: 'Every build starts from an operational problem. I separate what ships now from what waits for feedback.',
+    linkLabel: 'How I work',
     href: '/about',
   },
   {
     number: '02',
     title: 'Interface',
-    body: 'Grounded in UI/UX design (2022-2025). High-contrast typography, clear hierarchy, and tap-friendly mobile flows built for real people.',
-    linkLabel: 'Browse live work',
+    body: 'Grounded in UI/UX design (2022-2025). Clear hierarchy and tap-friendly mobile flows built for everyday users.',
+    linkLabel: 'View work',
     href: '/work',
   },
   {
     number: '03',
     title: 'System',
-    body: 'Clean backend boundaries, protected keys, automated Vitest/Playwright checks, and reliable live deployments you can actually click.',
-    linkLabel: 'Start a brief',
+    body: 'Clean backend boundaries, protected keys, automated Vitest/Playwright checks, and live deployments you can click.',
+    linkLabel: 'Start a project',
     href: '/start',
   },
 ];
@@ -324,40 +324,40 @@ export const PRINCIPLES: WorkPrinciple[] = [
     number: '02',
     title: 'Keep it simple to use',
     description:
-      'Clear hierarchy, comfortable reading size, and smooth mobile flows for everyday, non-technical users.',
+      'Clear hierarchy, readable type, and smooth mobile flows for non-technical users.',
   },
   {
     number: '03',
     title: 'Safe by default',
     description:
-      'User privacy, protected data, and reliable payments are planned from day one instead of patched later.',
+      'Privacy, protected data, and reliable payments are planned from day one, not patched later.',
   },
   {
     number: '04',
-    title: 'Ship and test with real people',
+    title: 'Ship and test with users',
     description:
-      'Fast AI-assisted builds checked by automated tests and direct feedback from actual users.',
+      'Automated tests plus direct feedback from actual users before calling it done.',
   },
 ];
 
 export const TIMELINE: TimelineEntry[] = [
   {
     period: '2022 to 2025',
-    role: 'UI/UX Designer & Interface Practice',
+    role: 'UI/UX Designer',
     summary:
-      'Designed user flows, responsive web interfaces, and mobile experiences while learning what makes non-technical users trust a product.',
+      'Designed user flows, responsive websites, and mobile interfaces while learning what makes non-technical users trust a product.',
   },
   {
     period: 'Field Experience',
     role: 'B2B Retail Supply Operations',
     summary:
-      'Worked directly with shop owners and retail buyers, uncovering real operational friction around bookkeeping, inventory, and store fixture quotes.',
+      'Worked with shop owners and retail buyers on bookkeeping, inventory, and store fixture quotes.',
   },
   {
     period: '2026',
-    role: 'AI Product Builder',
+    role: 'Product Designer',
     summary:
-      'Combined design, product scoping, and AI-assisted full-stack workflows to ship live products independently: Pundia, Sanding, and Wiro Rakindo.',
+      'Scoped, designed, and built three live products end to end: Pundia, Sanding, and Wiro Rakindo.',
   },
 ];
 
@@ -365,26 +365,26 @@ export const FAQS: FaqItem[] = [
   {
     question: 'What kind of roles or projects are you open to?',
     answer:
-      'I am open to remote AI Product Builder, Product Engineer, or Junior/Associate AI PM roles with early-stage startups and agencies, plus focused freelance MVP builds or redesigns.',
+      'Remote product designer or product builder roles with startups and agencies, plus focused freelance MVP and redesign work.',
   },
   {
     question: 'Which time zones can you overlap with?',
     answer:
-      'I am based in Indonesia (UTC+7). I comfortably overlap mornings with Europe/UK and Asia-Pacific teams, and work async-first with US teams via short Loom walkthroughs and clear written specs.',
+      'I am in Indonesia (UTC+7). Mornings overlap with Europe and Asia-Pacific; async updates work for US teams.',
   },
   {
-    question: 'How do you use AI in your engineering workflow?',
+    question: 'Do you use AI in your process?',
     answer:
-      'I treat AI as a fast collaborator under clear specs and guardrails. Critical logic, API keys, data privacy, and user-facing flows are verified with automated tests (Vitest/Playwright) and manual device checks before deployment.',
+      'As a drafting and coding aid. Specs, critical logic, keys, and privacy are checked by me and covered by automated tests.',
   },
   {
     question: 'Can you handle both design and implementation solo?',
     answer:
-      'Yes. All three flagship products on this site (Pundia, Sanding, and Wiro Rakindo) were scoped, designed, built, and deployed end to end, from interface layout to backend integrations and live domains.',
+      'Yes. All three products on this site were scoped, designed, built, and deployed end to end.',
   },
   {
-    question: 'What is the fastest way to start a conversation?',
+    question: 'What is the fastest way to start?',
     answer:
-      'Use the interactive brief builder on the Start page to pick your scope and timeline in under a minute, or email arifizzulmujahid@gmail.com directly with what you are building.',
+      'Use the brief builder on the Start page to pick your scope and timeline, or email arifizzulmujahid@gmail.com.',
   },
 ];

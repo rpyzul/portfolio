@@ -279,15 +279,6 @@ select:focus-visible,
   margin: 0;
 }
 
-.editorial-guides {
-  background-image: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0.04) 1px,
-    transparent 1px
-  );
-  background-size: 25% 100%;
-}
-
 .brass-dot {
   color: var(--color-brass);
 }
@@ -585,11 +576,5 @@ select:focus-visible,
   .btn-ink:active,
   .pillar-card:hover {
     transform: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .editorial-guides {
-    background-image: none;
   }
 }

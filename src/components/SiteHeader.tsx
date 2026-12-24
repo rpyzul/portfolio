@@ -8,12 +8,12 @@ import { PROFILE } from '@/data/projects';
 import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
 
 const SECTION_LABELS: Record<string, string> = {
-  work: '01 / Selected Work',
-  capabilities: '02 / Capabilities',
-  system: '03 / System',
-  builder: '04 / The Builder',
-  faq: '05 / FAQ',
-  contact: '06 / Contact',
+  work: 'Selected work',
+  capabilities: 'Capabilities',
+  system: 'System',
+  builder: 'About',
+  faq: 'FAQ',
+  contact: 'Contact',
 };
 
 const SECTION_IDS = Object.keys(SECTION_LABELS);

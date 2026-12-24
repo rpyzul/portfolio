@@ -69,11 +69,11 @@ export default async function CaseStudyPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                {project.index} / Case Study · {project.category} · {project.year}
+                {project.category} · {project.year}
               </p>
               <h1 className="font-display font-extrabold text-[clamp(3.2rem,7.2vw,6.2rem)] text-[var(--color-bone)]">
                 {project.name}
-                <span className="brass-dot">.</span>
+                
               </h1>
               <p className="max-w-[640px] text-[19px] sm:text-[22px] leading-[1.45] text-[var(--color-bone)]/90">
                 {project.headline}
@@ -130,7 +130,7 @@ export default async function CaseStudyPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
             <div className="space-y-4 border-t border-[var(--color-hairline-strong)] pt-6">
               <h2 className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                01 / The problem
+                Problem
               </h2>
               <p className="text-[17px] sm:text-[18px] leading-[1.68] text-[var(--color-bone)]/90">
                 {project.problem}
@@ -138,7 +138,7 @@ export default async function CaseStudyPage({
             </div>
             <div className="space-y-4 border-t border-[var(--color-hairline-strong)] pt-6">
               <h2 className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                02 / The solution
+                Solution
               </h2>
               <p className="text-[17px] sm:text-[18px] leading-[1.68] text-[var(--color-bone)]/90">
                 {project.solution}
@@ -151,7 +151,7 @@ export default async function CaseStudyPage({
 
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
-            Key product decisions<span className="brass-dot">.</span>
+            Decisions
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-12">
@@ -178,7 +178,7 @@ export default async function CaseStudyPage({
 
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-8">
           <h2 className="font-display font-bold text-[clamp(2.5rem,4.8vw,4rem)] text-[var(--color-bone)]">
-            Technical snapshot<span className="brass-dot">.</span>
+            Stack
           </h2>
           <dl className="divide-y divide-[var(--color-hairline)] border-t border-b border-[var(--color-hairline)]">
             {project.technicalSnapshot.map((row) => (
@@ -206,15 +206,15 @@ export default async function CaseStudyPage({
           >
             <div className="space-y-2">
               <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                Next case study / {nextProject.index}
+                Next case study
               </p>
               <p className="font-display font-extrabold text-[clamp(2.8rem,6vw,5.4rem)] text-[var(--color-bone)] group-hover:text-[var(--color-brass)] transition-colors">
                 {nextProject.name}
-                <span className="brass-dot">.</span>
+                
               </p>
             </div>
             <span className="btn-outline self-start sm:self-auto">
-              Inspect project
+              Read case study
             </span>
           </Link>
         </section>

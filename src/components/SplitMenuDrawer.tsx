@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PROFILE, PROJECTS, SOCIAL_LINKS } from '@/data/projects';
@@ -25,6 +26,7 @@ export function SplitMenuDrawer({
   onClose: () => void;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
+  const pathname = usePathname();
   const [activePreview, setActivePreview] = useState(0);
   const [rendered, setRendered] = useState(open);
   const [entered, setEntered] = useState(false);
@@ -183,8 +185,8 @@ export function SplitMenuDrawer({
         </div>
 
         <div className="relative z-10 flex items-center justify-between text-[12px] font-mono-meta uppercase tracking-[0.14em] text-[var(--color-ash)]">
-          <span>Spec, design.</span>
-          <span>Build, ship.</span>
+          <span>Product designer</span>
+          <span>Design and build</span>
         </div>
       </div>
 
@@ -214,17 +216,12 @@ export function SplitMenuDrawer({
               key={item.href}
               href={item.href}
               onClick={onClose}
+              aria-current={pathname === item.href ? 'page' : undefined}
               className="group flex min-h-[56px] items-baseline justify-between border-b border-[var(--color-ink)]/15 py-3 sm:py-4 transition-colors hover:border-[var(--color-ink)]"
             >
               <span className="font-display text-[clamp(3rem,7.5vw,5.5rem)] text-[var(--color-ink)] transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-2">
                 {item.label}
                 <span className="text-[var(--color-brass-deep)]">.</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="font-mono-meta text-[14px] text-[var(--color-ink-muted)] opacity-0 transition-opacity group-hover:opacity-100"
-              >
-                Open
               </span>
             </Link>
           ))}
@@ -244,7 +241,7 @@ export function SplitMenuDrawer({
               </a>
             </div>
             <Link href="/start" onClick={onClose} className="btn-ink">
-              Start a brief
+              Start a project
             </Link>
           </div>
 

@@ -25,7 +25,7 @@ export function SiteFooter() {
 
           <div className="lg:col-span-7 space-y-5">
             <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-              Ready to build?
+              Contact
             </p>
             <a
               href={`mailto:${PROFILE.email}`}
@@ -35,14 +35,14 @@ export function SiteFooter() {
             </a>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link href="/start" className="btn-brass">
-                Start a project brief
+                Start a project
               </Link>
               <CopyEmailButton />
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-10 border-t border-[var(--color-hairline)] pt-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 border-t border-[var(--color-hairline)] pt-12">
           <div className="space-y-3">
             <h2 className="font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--color-ash)]">
               Site
@@ -121,18 +121,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="col-span-2 sm:col-span-3 lg:col-span-1 flex flex-col gap-3">
-            <div className="border border-[var(--color-hairline)] bg-[var(--color-surface)] px-5 py-4">
-              <p className="font-display text-[32px] leading-none text-[var(--color-bone)]">
-                SPEC, DESIGN<span className="brass-dot">.</span>
-              </p>
-            </div>
-            <div className="border border-[var(--color-hairline)] bg-[var(--color-surface)] px-5 py-4">
-              <p className="font-display text-[32px] leading-none text-[var(--color-bone)]">
-                BUILD, SHIP<span className="brass-dot">.</span>
-              </p>
-            </div>
-          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--color-hairline)] pt-8 text-[12px] font-mono-meta uppercase tracking-[0.1em] text-[var(--color-ash)]">

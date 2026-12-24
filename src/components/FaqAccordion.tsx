@@ -20,25 +20,17 @@ export function FaqAccordion() {
                 isOpen ? 'bg-white/[0.025]' : 'hover:bg-white/[0.015]'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] origin-top bg-[var(--color-brass)] transition-[scale] duration-300 ease-[var(--ease-out)] ${
-                  isOpen ? 'scale-y-100' : 'scale-y-0 group-hover:scale-y-50'
-                }`}
-              />
               <button
                 id={triggerId}
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 pl-3 pr-1 sm:pl-4 text-left transition-colors"
+                className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 pl-0 pr-1 text-left transition-colors"
               >
                 <span
-                  className={`text-[17px] sm:text-[19px] font-medium transition-[color,translate] duration-200 ease-[var(--ease-out)] ${
-                    isOpen
-                      ? 'text-[var(--color-brass)]'
-                      : 'text-[var(--color-bone)] group-hover:translate-x-1 group-hover:text-[var(--color-bone)]'
+                  className={`text-[17px] sm:text-[19px] font-medium transition-colors duration-200 ${
+                    isOpen ? 'text-[var(--color-brass)]' : 'text-[var(--color-bone)]'
                   }`}
                 >
                   {item.question}
@@ -78,7 +70,7 @@ export function FaqAccordion() {
                 data-open={isOpen ? 'true' : 'false'}
               >
                 <div>
-                  <p className="max-w-[680px] pb-6 pl-3 sm:pl-4 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--color-ash)]">
+                  <p className="max-w-[680px] pb-6 text-[15px] sm:text-[16px] leading-[1.65] text-[var(--color-ash)]">
                     {item.answer}
                   </p>
                 </div>

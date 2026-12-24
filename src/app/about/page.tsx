@@ -7,22 +7,31 @@ import { PRINCIPLES, PROFILE, TIMELINE } from '@/data/projects';
 export const metadata: Metadata = {
   title: 'About | Arif Izzul',
   description:
-    'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+    'Background, experience, and working principles of Arif Izzul, product designer.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
     title: 'About | Arif Izzul',
     description:
-      'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+      'Background, experience, and working principles of Arif Izzul, product designer.',
     url: 'https://rifizul.xyz/about',
     type: 'profile',
+    images: [
+      {
+        url: '/images/og-home.png',
+        width: 1200,
+        height: 630,
+        alt: 'Arif Izzul, Product Designer: Idea to launch',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'About | Arif Izzul',
     description:
-      'Background, timeline, and product principles behind Arif Izzul, AI Product Builder.',
+      'Background, experience, and working principles of Arif Izzul, product designer.',
+    images: ['/images/og-home.png'],
   },
 };
 
@@ -30,7 +39,7 @@ const CORE_STACK = [
   { group: 'Interface', items: 'React 19, Next.js, TypeScript, Tailwind CSS, Three.js' },
   { group: 'Mobile & Local', items: 'Capacitor 9, Dexie / IndexedDB, Java Android plugins' },
   { group: 'Backend & Data', items: 'Supabase PostgreSQL, Prisma ORM, Midtrans webhooks' },
-  { group: 'AI & Guardrails', items: 'Gemini / LLM API routes, structured JSON validation, Vitest, Playwright' },
+  { group: 'Test & Delivery', items: 'Vitest, Playwright, GitHub Actions, Vercel' },
 ];
 
 export default function AboutPage() {
@@ -39,14 +48,11 @@ export default function AboutPage() {
       <SiteHeader />
 
       <main id="main-content" className="w-full flex-1">
-        <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24 editorial-guides">
+        <section className="px-6 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[var(--color-hairline)] pb-14">
             <div className="lg:col-span-8 space-y-5">
-              <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
-                About / {PROFILE.name}
-              </p>
               <h1 className="font-display font-extrabold text-[clamp(3.6rem,8vw,7rem)] text-[var(--color-bone)]">
-                It&apos;s about what ships<span className="brass-dot">.</span>
+                About
               </h1>
             </div>
             <div className="lg:col-span-4 space-y-3 text-[15px] leading-[1.6] text-[var(--color-ash)]">
@@ -71,10 +77,10 @@ export default function AboutPage() {
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link href="/work" className="btn-brass">
-                  Inspect shipped work
+                  View work
                 </Link>
                 <Link href="/start" className="btn-outline">
-                  Start a project brief
+                  Start a project
                 </Link>
               </div>
             </div>
@@ -85,7 +91,7 @@ export default function AboutPage() {
 
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
-            Track so far<span className="brass-dot">.</span>
+            Experience
           </h2>
           <div className="divide-y divide-[var(--color-hairline-strong)] border-t border-b border-[var(--color-hairline-strong)]">
             {TIMELINE.map((entry) => (
@@ -111,7 +117,7 @@ export default function AboutPage() {
 
         <section className="px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-12">
           <h2 className="font-display font-bold text-[clamp(2.8rem,5.4vw,4.8rem)] text-[var(--color-bone)]">
-            How I work<span className="brass-dot">.</span>
+            How I work
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-12">
             {PRINCIPLES.map((item) => (
@@ -137,7 +143,7 @@ export default function AboutPage() {
 
         <section className="bg-[var(--color-surface)] px-6 sm:px-10 lg:px-14 py-16 sm:py-24 space-y-10">
           <h2 className="font-display font-bold text-[clamp(2.5rem,4.8vw,4rem)] text-[var(--color-bone)]">
-            Tools I ship with<span className="brass-dot">.</span>
+            Tools
           </h2>
           <dl className="divide-y divide-[var(--color-hairline-strong)] border-t border-b border-[var(--color-hairline-strong)]">
             {CORE_STACK.map((row) => (
