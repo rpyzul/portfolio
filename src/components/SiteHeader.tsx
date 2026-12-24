@@ -101,14 +101,14 @@ export function SiteHeader() {
 
       <ScrollProgressRail />
 
-      <header
-        className={`fixed inset-x-0 top-0 z-[100] transition-colors duration-300 ${
-          scrolled
-            ? 'bg-[var(--color-void)]/92 backdrop-blur-md border-b border-[var(--color-hairline)]'
-            : 'bg-gradient-to-b from-[#050505]/85 to-transparent border-b border-transparent'
-        }`}
-      >
-        <div className="flex h-[72px] w-full items-center justify-between gap-4 px-5 sm:px-10 lg:px-14">
+      <header className="fixed inset-x-0 top-0 z-[100] bg-gradient-to-b from-[#050505]/85 to-transparent">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 border-b border-[var(--color-hairline)] bg-[var(--color-void)]/92 backdrop-blur-md transition-opacity duration-200 ease-[var(--ease-out)] ${
+            scrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <div className="relative flex h-[72px] w-full items-center justify-between gap-4 px-5 sm:px-10 lg:px-14">
           <Link
             href="/"
             className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap text-[14px] font-semibold tracking-[0.08em] uppercase text-[var(--color-bone)] hover:text-[var(--color-brass)] transition-colors"
@@ -119,7 +119,7 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <p className="hidden lg:block whitespace-nowrap font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--color-ash)] transition-colors duration-300">
+          <p className="hidden lg:block whitespace-nowrap font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--color-ash)]">
             {activeSection ? (
               <span className="text-[var(--color-brass)]">{centerText}</span>
             ) : (

@@ -134,7 +134,7 @@ export function ProjectBriefBuilder() {
                   type="button"
                   onClick={() => setProjectType(option)}
                   aria-pressed={active}
-                  className={`min-h-[44px] border px-4 py-2 text-left text-[14px] transition-colors ${
+                  className={`min-h-[44px] border px-4 py-2 text-left text-[14px] transition-[background-color,border-color,color,scale] duration-150 ease-[var(--ease-out)] active:scale-[0.98] ${
                     active
                       ? 'border-[var(--color-brass)] bg-[var(--color-brass)] text-[var(--color-void)] font-medium'
                       : 'border-[var(--color-control-border)] bg-transparent text-[var(--color-bone)] hover:border-[var(--color-bone)]'
@@ -160,7 +160,7 @@ export function ProjectBriefBuilder() {
                   type="button"
                   onClick={() => toggleArea(area)}
                   aria-pressed={active}
-                  className={`min-h-[44px] border px-4 py-2 text-left text-[14px] transition-colors ${
+                  className={`min-h-[44px] border px-4 py-2 text-left text-[14px] transition-[background-color,border-color,color,scale] duration-150 ease-[var(--ease-out)] active:scale-[0.98] ${
                     active
                       ? 'border-[var(--color-bone)] bg-[var(--color-bone)] text-[var(--color-void)] font-medium'
                       : 'border-[var(--color-control-border)] bg-transparent text-[var(--color-ash)] hover:border-[var(--color-bone)] hover:text-[var(--color-bone)]'
@@ -186,7 +186,7 @@ export function ProjectBriefBuilder() {
                   type="button"
                   onClick={() => setTimeline(option)}
                   aria-pressed={active}
-                  className={`min-h-[48px] border px-4 text-left text-[14px] transition-colors ${
+                  className={`min-h-[48px] border px-4 text-left text-[14px] transition-[background-color,border-color,color,scale] duration-150 ease-[var(--ease-out)] active:scale-[0.98] ${
                     active
                       ? 'border-[var(--color-brass)] bg-[var(--color-brass)] text-[var(--color-void)] font-medium'
                       : 'border-[var(--color-control-border)] bg-transparent text-[var(--color-bone)] hover:border-[var(--color-bone)]'

@@ -1,9 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { PROFILE, PROJECTS } from '@/data/projects';
+import { damp, frameDelta, hasFineHoverPointer } from '@/lib/motion';
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { findNextLayeredSection, subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
+
+const MORPH_LAMBDA = 6.6;
+const POINTER_LAMBDA = 4.2;
 
 function clamp(v: number, min = 0, max = 1) {
   return Math.max(min, Math.min(max, v));
@@ -24,7 +29,7 @@ const BUSINESS_LABELS: Record<string, string> = {
 };
 
 export function ScrollHero() {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reduced = usePrefersReducedMotion();
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const recedeRef = useRef<HTMLDivElement | null>(null);
@@ -47,11 +52,7 @@ export function ScrollHero() {
   const cueRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) {
-      setReducedMotion(true);
-      return;
-    }
+    if (reduced) return;
 
     let active = true;
 
@@ -76,14 +77,17 @@ export function ScrollHero() {
     let smoothMorph = 0;
     let targetExit = 0;
     let smoothExit = 0;
+    let lastTs = 0;
     let rafId = 0;
 
-    function tick() {
+    function tick(now: number) {
       rafId = 0;
-      smoothMorph += (targetMorph - smoothMorph) * 0.11;
-      smoothExit += (targetExit - smoothExit) * 0.11;
-      smoothX += (pointerX - smoothX) * 0.07;
-      smoothY += (pointerY - smoothY) * 0.07;
+      const dt = frameDelta(now, lastTs);
+      lastTs = now;
+      smoothMorph = damp(smoothMorph, targetMorph, MORPH_LAMBDA, dt);
+      smoothExit = damp(smoothExit, targetExit, MORPH_LAMBDA, dt);
+      smoothX = damp(smoothX, pointerX, POINTER_LAMBDA, dt);
+      smoothY = damp(smoothY, pointerY, POINTER_LAMBDA, dt);
 
       const morphSettled = Math.abs(targetMorph - smoothMorph) < 0.0004;
       const exitSettled = Math.abs(targetExit - smoothExit) < 0.0004;
@@ -166,7 +170,6 @@ export function ScrollHero() {
         const btnX = p1BtnX * (1 - converge);
         const btnY = p1BtnY + (p2BtnY - p1BtnY) * converge;
         btnEl.style.transform = `translate3d(${btnX.toFixed(2)}px, ${btnY.toFixed(2)}px, 0)`;
-        btnEl.style.justifyContent = converge < 0.45 ? 'center' : 'flex-start';
 
         const stripY = p2StripY + (1 - stripIn) * 22;
         stripEl.style.transform = `translate3d(0, ${stripY.toFixed(2)}px, 0)`;
@@ -282,6 +285,7 @@ export function ScrollHero() {
 
     function onMove(event: PointerEvent) {
       if (event.pointerType !== 'mouse' || targetExit >= 1) return;
+      if (!hasFineHoverPointer()) return;
       pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
       pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
       schedule();
@@ -297,18 +301,23 @@ export function ScrollHero() {
 
     const unsubScroll = subscribeScroll(measureScroll);
     const unsubResize = subscribeResize(onResize);
-    window.addEventListener('pointermove', onMove, { passive: true });
+    const pointerFine = hasFineHoverPointer();
+    if (pointerFine) {
+      window.addEventListener('pointermove', onMove, { passive: true });
+    }
 
     return () => {
       active = false;
       unsubScroll();
       unsubResize();
-      window.removeEventListener('pointermove', onMove);
+      if (pointerFine) {
+        window.removeEventListener('pointermove', onMove);
+      }
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [reduced]);
 
-  if (reducedMotion) {
+  if (reduced) {
     return (
       <section
         aria-label="Introduction"
@@ -547,11 +556,11 @@ export function ScrollHero() {
                   <Link
                     key={project.slug}
                     href={project.caseStudyPath}
-                    className="group relative flex min-h-[68px] flex-col justify-center gap-1 py-3 px-2 sm:px-4 first:pl-1 last:pr-1 overflow-hidden transition-colors hover:text-[var(--color-brass)]"
+                    className="group relative flex min-h-[68px] flex-col justify-center gap-1 py-3 px-2 sm:px-4 first:pl-1 last:pr-1 overflow-hidden transition-colors duration-200 hover:text-[var(--color-brass)]"
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--color-brass)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--color-brass)] transition-[scale] duration-300 ease-[var(--ease-out)] group-hover:scale-x-100"
                     />
                     <span className="font-mono-meta text-[9px] sm:text-[10px] tracking-[0.06em] text-[var(--color-brass)]">
                       {project.index} / {BUSINESS_LABELS[project.slug] ?? project.filterGroup}
@@ -559,7 +568,7 @@ export function ScrollHero() {
                     <span className="font-display text-[19px] sm:text-[26px] leading-none text-[var(--color-bone)] transition-colors group-hover:text-[var(--color-brass)]">
                       {project.name}
                     </span>
-                    <span className="mt-0.5 font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[var(--color-ash)] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--color-brass)]">
+                    <span className="mt-0.5 font-mono-meta text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[var(--color-ash)] transition-[translate,color] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-[var(--color-brass)]">
                       View →
                     </span>
                   </Link>

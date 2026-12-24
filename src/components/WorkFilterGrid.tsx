@@ -36,7 +36,10 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
             </button>
           );
         })}
-        <span className="ml-auto font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-ash)]">
+        <span
+          aria-live="polite"
+          className="ml-auto font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-ash)]"
+        >
           Showing {visible.length} of {projects.length}
         </span>
       </div>
@@ -47,7 +50,8 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
           return (
             <article
               key={project.slug}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-10 sm:py-12 items-center"
+              className="filter-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-10 sm:py-12 items-center"
+              style={{ animationDelay: `${idx * 60}ms` }}
             >
               <div className="lg:col-span-5">
                 <Link
@@ -67,7 +71,7 @@ export function WorkFilterGrid({ projects }: { projects: PortfolioProject[] }) {
                         height={640}
                         fetchPriority={idx === 0 ? 'high' : 'auto'}
                         loading={idx === 0 ? 'eager' : 'lazy'}
-                        className="h-full w-full object-cover object-top [@media(hover:hover)]:grayscale transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-focus-within:grayscale-0 [@media(hover:hover)]:group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover object-top [@media(hover:hover)]:grayscale transition-[scale,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-focus-within:grayscale-0 [@media(hover:hover)]:group-hover:scale-[1.03]"
                       />
                     </div>
                   </div>

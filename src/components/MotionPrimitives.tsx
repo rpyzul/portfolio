@@ -2,17 +2,22 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { damp, frameDelta } from '@/lib/motion';
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
+
+const PARALLAX_LAMBDA = 6.3;
 
 function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
   const ref = useRef<T | null>(null);
   const [visible, setVisible] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion) {
       setVisible(true);
       return;
     }
@@ -38,7 +43,7 @@ function useInViewOnce<T extends HTMLElement>(rootMargin = '0px 0px 40px 0px') {
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [rootMargin]);
+  }, [rootMargin, reducedMotion]);
 
   return { ref, visible };
 }
@@ -79,12 +84,12 @@ export function EditorialRule() {
   return (
     <div ref={ref} aria-hidden="true" className="relative h-[1px] w-full overflow-hidden bg-[var(--color-hairline)]/45">
       <div
-        className={`h-full w-full origin-left bg-[var(--color-hairline-strong)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`h-full w-full origin-left bg-[var(--color-hairline-strong)] transition-[scale] duration-[520ms] ease-[var(--ease-out)] ${
           visible ? 'scale-x-100' : 'scale-x-0'
         }`}
       />
       <div
-        className={`absolute inset-y-0 left-0 w-24 origin-left bg-[var(--color-brass)] transition-transform duration-1000 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute inset-y-0 left-0 w-24 origin-left bg-[var(--color-brass)] transition-[scale,opacity] duration-[680ms] delay-100 ease-[var(--ease-out)] ${
           visible ? 'scale-x-100 opacity-90' : 'scale-x-0 opacity-0'
         }`}
       />
@@ -102,17 +107,24 @@ export function ParallaxLayer({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion) {
+      if (ref.current) ref.current.style.transform = '';
+      return;
+    }
 
     let targetShift = 0;
     let smoothShift = 0;
+    let lastTs = 0;
     let rafId = 0;
 
-    function tick() {
+    function tick(now: number) {
       rafId = 0;
-      smoothShift += (targetShift - smoothShift) * 0.1;
+      const dt = frameDelta(now, lastTs);
+      lastTs = now;
+      smoothShift = damp(smoothShift, targetShift, PARALLAX_LAMBDA, dt);
       const settled = Math.abs(targetShift - smoothShift) < 0.05;
       if (settled) smoothShift = targetShift;
 
@@ -151,7 +163,7 @@ export function ParallaxLayer({
       unsubScroll();
       unsubResize();
     };
-  }, [offset]);
+  }, [offset, reducedMotion]);
 
   return (
     <div ref={ref} className={className}>

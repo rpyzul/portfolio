@@ -6,7 +6,7 @@ import { MotionReveal } from '@/components/MotionPrimitives';
 import { CAPABILITIES } from '@/data/projects';
 
 function CapabilityVector({ index, isActive }: { index: number; isActive: boolean }) {
-  const common = `h-[118px] w-[118px] sm:h-[136px] sm:w-[136px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+  const common = `h-[118px] w-[118px] sm:h-[136px] sm:w-[136px] transition-[color,opacity,scale,translate] duration-300 ease-[var(--ease-out)] ${
     isActive
       ? 'text-[var(--color-brass)] opacity-85 scale-105 -translate-x-2'
       : 'text-[var(--color-bone)] opacity-[0.14] scale-95 group-hover:opacity-[0.32] group-hover:-translate-x-1'
@@ -86,7 +86,7 @@ export function CapabilitiesList() {
             >
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 z-20 w-[2px] origin-top bg-[var(--color-brass)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`pointer-events-none absolute inset-y-0 left-0 z-20 w-[2px] origin-top bg-[var(--color-brass)] transition-[scale] duration-300 ease-[var(--ease-out)] ${
                   isActive ? 'scale-y-100' : 'scale-y-0'
                 }`}
               />
@@ -101,7 +101,9 @@ export function CapabilitiesList() {
               <button
                 id={triggerId}
                 type="button"
-                onMouseEnter={() => setActiveIndex(idx)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setActiveIndex(idx);
+                }}
                 onFocus={() => setActiveIndex(idx)}
                 onClick={() => setActiveIndex(idx)}
                 aria-expanded={isActive}
@@ -110,14 +112,14 @@ export function CapabilitiesList() {
               >
                 <div className="lg:col-span-6 flex items-baseline gap-4">
                   <span
-                    className={`font-mono-meta text-[13px] transition-all duration-300 ${
+                    className={`font-mono-meta text-[13px] transition-[color,translate] duration-200 ease-[var(--ease-out)] ${
                       isActive ? 'text-[var(--color-brass)] translate-x-1' : 'text-[var(--color-ash)]'
                     }`}
                   >
                     {item.index}
                   </span>
                   <span
-                    className={`font-display text-[clamp(2.2rem,4.4vw,3.8rem)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`font-display text-[clamp(2.2rem,4.4vw,3.8rem)] transition-[color,translate] duration-200 ease-[var(--ease-out)] ${
                       isActive
                         ? 'text-[var(--color-bone)] translate-x-2'
                         : 'text-[var(--color-bone)]/42 group-hover:text-[var(--color-bone)]/75 group-hover:translate-x-1'
@@ -129,41 +131,45 @@ export function CapabilitiesList() {
 
                 <div className="lg:col-span-6 space-y-2.5">
                   <p
-                    className={`text-[15px] leading-[1.6] transition-colors duration-300 max-w-[460px] ${
+                    className={`text-[15px] leading-[1.6] transition-colors duration-200 max-w-[460px] ${
                       isActive ? 'text-[var(--color-bone)]/90' : 'text-[var(--color-ash)]/75'
                     }`}
                   >
                     {item.summary}
                   </p>
-                  <p
-                    id={panelId}
-                    aria-hidden={!isActive}
-                    className={`font-mono-meta text-[11px] uppercase tracking-[0.1em] text-[var(--color-brass)] transition-all duration-300 max-w-[460px] ${
-                      isActive
-                        ? 'opacity-100 translate-y-0 max-h-20'
-                        : 'opacity-0 -translate-y-1 max-h-0 overflow-hidden'
-                    }`}
-                  >
-                    {item.deliverables}
-                  </p>
                 </div>
               </button>
 
-              {isActive ? (
-                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-8 px-3 sm:px-5 pb-6 sm:pr-40 lg:pr-48">
-                  <div className="lg:col-start-7 lg:col-span-6 flex items-center justify-between gap-4">
-                    <Link
-                      href={`/work/${item.relatedSlug}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-brass)] underline underline-offset-4 hover:text-[var(--color-bone)] transition-colors"
-                    >
-                      Inspect related case study →
-                    </Link>
-                    <div className="sm:hidden -mr-2">
-                      <CapabilityVector index={idx} isActive />
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={triggerId}
+                className="disclosure-panel relative z-10"
+                data-open={isActive ? 'true' : 'false'}
+                aria-hidden={!isActive}
+                inert={!isActive}
+              >
+                <div>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-8 px-3 sm:px-5 pb-6 sm:pr-40 lg:pr-48">
+                    <div className="lg:col-start-7 lg:col-span-6 space-y-2.5">
+                      <p className="font-mono-meta text-[11px] uppercase tracking-[0.1em] text-[var(--color-brass)] max-w-[460px]">
+                        {item.deliverables}
+                      </p>
+                      <div className="flex items-center justify-between gap-4">
+                        <Link
+                          href={`/work/${item.relatedSlug}`}
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center font-mono-meta text-[12px] uppercase tracking-[0.12em] text-[var(--color-brass)] underline underline-offset-4 hover:text-[var(--color-bone)] transition-colors"
+                        >
+                          Inspect related case study →
+                        </Link>
+                        <div className="sm:hidden -mr-2">
+                          <CapabilityVector index={idx} isActive />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              ) : null}
+              </div>
             </div>
           </MotionReveal>
         );

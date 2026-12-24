@@ -1,15 +1,20 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { damp, frameDelta } from '@/lib/motion';
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
+
+const RAIL_LAMBDA = 10.6;
 
 export function ScrollProgressRail() {
   const barRef = useRef<HTMLDivElement | null>(null);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let target = 0;
     let smooth = 0;
+    let lastTs = 0;
     let rafId = 0;
 
     function render(value: number) {
@@ -18,9 +23,11 @@ export function ScrollProgressRail() {
       }
     }
 
-    function tick() {
+    function tick(now: number) {
       rafId = 0;
-      smooth += (target - smooth) * 0.14;
+      const dt = frameDelta(now, lastTs);
+      lastTs = now;
+      smooth = damp(smooth, target, RAIL_LAMBDA, dt);
       const settled = Math.abs(target - smooth) < 0.0005;
       if (settled) smooth = target;
       render(smooth);
@@ -54,7 +61,7 @@ export function ScrollProgressRail() {
       unsubScroll();
       unsubResize();
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div

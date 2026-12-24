@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import type { RefObject } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PROFILE, PROJECTS, SOCIAL_LINKS } from '@/data/projects';
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 
 const DRAWER_LINKS = [
   { label: 'Home', href: '/' },
@@ -25,19 +26,44 @@ export function SplitMenuDrawer({
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const [activePreview, setActivePreview] = useState(0);
+  const [rendered, setRendered] = useState(open);
+  const [entered, setEntered] = useState(false);
+  const reduced = usePrefersReducedMotion();
+
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  if (open && !rendered) {
+    setRendered(true);
+  }
 
+  useEffect(() => {
+    if (!open) {
+      setEntered(false);
+      if (!rendered) return;
+      if (reduced) {
+        setRendered(false);
+        return;
+      }
+      const timer = window.setTimeout(() => setRendered(false), 340);
+      return () => window.clearTimeout(timer);
+    }
+    if (!rendered) return;
+    if (reduced) {
+      setEntered(true);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, [open, rendered, reduced]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusRaf = window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
+    closeButtonRef.current?.focus();
 
     function getFocusable(): HTMLElement[] {
       const dialog = dialogRef.current;
@@ -75,7 +101,6 @@ export function SplitMenuDrawer({
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.cancelAnimationFrame(focusRaf);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
       const restoreTarget = triggerRef?.current ?? previouslyFocused;
@@ -83,7 +108,7 @@ export function SplitMenuDrawer({
     };
   }, [open, onClose, triggerRef]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   const preview = PROJECTS[activePreview] ?? PROJECTS[0];
 
@@ -94,7 +119,9 @@ export function SplitMenuDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
-      className="fixed inset-0 z-[120] grid grid-cols-1 lg:grid-cols-2"
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-0 z-[120] grid grid-cols-1 lg:grid-cols-2 ${open ? '' : 'pointer-events-none'}`}
     >
       <div
         onClick={(event) => {
@@ -102,16 +129,18 @@ export function SplitMenuDrawer({
             onClose();
           }
         }}
-        className="drawer-dark-in relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]"
+        className="drawer-dark-panel relative hidden lg:flex flex-col justify-between overflow-hidden bg-[var(--color-void)] p-12 border-r border-[var(--color-hairline)]"
+        data-open={entered ? 'true' : 'false'}
       >
         <div className="pointer-events-none absolute inset-0">
           <img
+            key={preview.slug}
             src={preview.imageSrc}
             alt=""
             aria-hidden="true"
             width={1024}
             height={640}
-            className="h-full w-full object-cover object-top opacity-25 grayscale transition-opacity duration-500"
+            className="drawer-preview h-full w-full object-cover object-top opacity-25 grayscale"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-[#050505]/50" />
         </div>
@@ -121,7 +150,7 @@ export function SplitMenuDrawer({
           <span>{PROFILE.location}</span>
         </div>
 
-        <div className="relative z-10 space-y-6">
+        <div key={preview.slug} className="drawer-preview relative z-10 space-y-6">
           <div className="space-y-2">
             <p className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-brass)]">
               Featured preview / {preview.index}
@@ -159,7 +188,10 @@ export function SplitMenuDrawer({
         </div>
       </div>
 
-      <div className="surface-cream drawer-light-in flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto">
+      <div
+        className="surface-cream drawer-light-panel flex flex-col justify-between bg-[var(--color-cream)] text-[var(--color-ink)] p-6 sm:p-10 lg:p-14 overflow-y-auto"
+        data-open={entered ? 'true' : 'false'}
+      >
         <div className="flex items-center justify-between gap-4">
           <span className="font-mono-meta text-[12px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
             Pages
@@ -184,7 +216,7 @@ export function SplitMenuDrawer({
               onClick={onClose}
               className="group flex min-h-[56px] items-baseline justify-between border-b border-[var(--color-ink)]/15 py-3 sm:py-4 transition-colors hover:border-[var(--color-ink)]"
             >
-              <span className="font-display text-[clamp(3rem,7.5vw,5.5rem)] text-[var(--color-ink)] transition-transform duration-200 group-hover:translate-x-2">
+              <span className="font-display text-[clamp(3rem,7.5vw,5.5rem)] text-[var(--color-ink)] transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-2">
                 {item.label}
                 <span className="text-[var(--color-brass-deep)]">.</span>
               </span>

@@ -104,13 +104,13 @@ export default function HomePage() {
               <MotionReveal
                 key={pillar.number}
                 variant="lift"
-                delayMs={idx * 90}
+                delayMs={idx * 70}
                 className="h-full"
                 innerClassName="h-full"
               >
                 <div className="pillar-card group flex h-full flex-col justify-between gap-7 border-b md:border-b-0 md:border-r last:border-r-0 border-[var(--color-hairline-strong)] py-8 px-2 md:px-7 first:md:pl-2 last:md:pr-2">
                   <div className="space-y-3.5">
-                    <p className="font-mono-meta text-[12px] tracking-[0.14em] text-[var(--color-brass)] transition-transform duration-200 group-hover:translate-x-1">
+                    <p className="font-mono-meta text-[12px] tracking-[0.14em] text-[var(--color-brass)] transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1">
                       {pillar.number}
                     </p>
                     <h3 className="font-display text-[42px] text-[var(--color-bone)] transition-colors duration-200 group-hover:text-[var(--color-brass)]">
@@ -127,7 +127,7 @@ export default function HomePage() {
                     <span>{pillar.linkLabel}</span>
                     <span
                       aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-1"
+                      className="transition-[translate] duration-200 ease-[var(--ease-out)] group-hover:translate-x-1"
                     >
                       →
                     </span>

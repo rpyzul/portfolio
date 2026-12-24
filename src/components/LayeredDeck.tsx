@@ -3,6 +3,11 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { findNextLayeredSection, subscribeResize, subscribeScroll } from '@/lib/viewportEvents';
+import { damp, frameDelta } from '@/lib/motion';
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
+
+const DEPTH_LAMBDA = 7.6;
+const WATERMARK_LAMBDA = 6.3;
 
 interface LayeredSectionProps {
   id?: string;
@@ -36,13 +41,14 @@ export function LayeredSection({
   const watermarkRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
   const [stickyTop, setStickyTop] = useState(0);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let targetDepth = 0;
     let smoothDepth = 0;
     let targetWatermark = 0;
     let smoothWatermark = 0;
+    let lastTs = 0;
     let rafId = 0;
 
     function measureSticky() {
@@ -54,10 +60,12 @@ export function LayeredSection({
       setStickyTop((prev) => (prev === nextTop ? prev : nextTop));
     }
 
-    function tick() {
+    function tick(now: number) {
       rafId = 0;
-      smoothDepth += (targetDepth - smoothDepth) * 0.12;
-      smoothWatermark += (targetWatermark - smoothWatermark) * 0.1;
+      const dt = frameDelta(now, lastTs);
+      lastTs = now;
+      smoothDepth = damp(smoothDepth, targetDepth, DEPTH_LAMBDA, dt);
+      smoothWatermark = damp(smoothWatermark, targetWatermark, WATERMARK_LAMBDA, dt);
 
       const depthSettled = Math.abs(targetDepth - smoothDepth) < 0.0005;
       const watermarkSettled = Math.abs(targetWatermark - smoothWatermark) < 0.05;
@@ -85,6 +93,12 @@ export function LayeredSection({
       if (!reduced && rafId === 0) {
         rafId = window.requestAnimationFrame(tick);
       }
+    }
+
+    function clearMotionStyles() {
+      if (contentRef.current) contentRef.current.style.transform = '';
+      if (watermarkRef.current) watermarkRef.current.style.transform = '';
+      if (veilRef.current) veilRef.current.style.opacity = '0';
     }
 
     function measureTargets() {
@@ -133,7 +147,11 @@ export function LayeredSection({
     }
 
     measureSticky();
-    measureTargets();
+    if (reduced) {
+      clearMotionStyles();
+    } else {
+      measureTargets();
+    }
 
     const unsubScroll = reduced ? () => {} : subscribeScroll(measureTargets);
     const unsubResize = subscribeResize(onResize);
@@ -157,7 +175,7 @@ export function LayeredSection({
       resizeObserver?.disconnect();
       node?.removeEventListener('focusin', onFocusIn);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <>
